@@ -1,6 +1,6 @@
 import type { MaybeNull } from '@proton/pass/types/utils';
 
-import { isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
+import { computeIconShift, isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
 
 describe('resolveInjectionAnchor', () => {
     beforeEach(() => {
@@ -149,6 +149,84 @@ describe('shouldCreateStackingContext', () => {
         const scrollParent = document.getElementById('scrollParent')!;
 
         expect(shouldCreateContainingBlock(target, form, scrollParent)).toBe(false);
+    });
+});
+
+describe('computeIconShift', () => {
+    const rect = (left: number, width: number) => () => ({ left, width }) as DOMRect;
+    const options = { x: 280, y: 10, radius: 10, maxShift: 150 };
+    const { elementsFromPoint } = document;
+
+    beforeEach(() => (document.body.innerHTML = ''));
+    afterEach(() => {
+        document.elementsFromPoint = elementsFromPoint;
+        vi.restoreAllMocks();
+    });
+
+    test.each(['open', 'closed'] as const)(
+        'should avoid elements next to an input directly under an %s root',
+        (mode) => {
+            const host = document.body.appendChild(document.createElement('x-input'));
+            const root = host.attachShadow({ mode });
+            root.innerHTML = '<input /><button>show</button>';
+
+            const input = root.querySelector('input')!;
+            const button = root.querySelector('button')!;
+            button.getBoundingClientRect = rect(260, 40);
+            root.elementsFromPoint = () => [button, input];
+            document.elementsFromPoint = () => [host, document.body];
+
+            expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
+        }
+    );
+
+    test('should avoid elements over the host of the input', () => {
+        const host = document.body.appendChild(document.createElement('x-input'));
+        const button = document.body.appendChild(document.createElement('button'));
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = '<input />';
+
+        const input = root.querySelector('input')!;
+        button.getBoundingClientRect = rect(260, 40);
+        root.elementsFromPoint = () => [input];
+        document.elementsFromPoint = () => [button, host, document.body];
+
+        expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
+    });
+
+    test('should reveal elements ignoring the pointer around the host of the input', () => {
+        document.body.innerHTML = '<div><x-input></x-input><i style="pointer-events: none"></i></div><p></p>';
+        const root = document.querySelector('x-input')!.attachShadow({ mode: 'open' });
+        root.innerHTML = '<input />';
+        const icon = document.querySelector('i')!;
+
+        const pointerEvents: string[] = [];
+        root.elementsFromPoint = () => [];
+        document.elementsFromPoint = () => {
+            pointerEvents.push(icon.style.pointerEvents);
+            return [];
+        };
+
+        computeIconShift({ ...options, anchor: root.querySelector('input')! });
+        expect(new Set(pointerEvents)).toEqual(new Set(['auto']));
+        expect(icon.style.pointerEvents).toBe('none');
+    });
+
+    /** The input belongs to the page, not to the component */
+    test('should only check elements around slotted inputs', () => {
+        document.body.innerHTML = '<main><x-field><input slot="input" /></x-field></main><aside><p></p></aside>';
+        const root = document.querySelector('x-field')!.attachShadow({ mode: 'open' });
+        root.innerHTML = '<div><slot name="input"></slot></div>';
+
+        const getComputedStyle = vi.spyOn(window, 'getComputedStyle');
+        const anchor = document.querySelector('input')!;
+        /** Not supported by happy-dom */
+        Object.defineProperty(anchor, 'assignedSlot', { value: root.querySelector('slot') });
+        document.elementsFromPoint = () => [];
+        computeIconShift({ ...options, anchor });
+
+        const checked = getComputedStyle.mock.calls.map(([el]) => el.localName);
+        expect(checked).toEqual(['x-field', 'input']);
     });
 });
 
