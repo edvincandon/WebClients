@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "normalizer": {
+    "fold": {
+      "ł": "l",
+      "ß": "ss"
+    },
+    "form": "NFD",
+    "dropMarks": ["U+0300..U+036F"],
+    "recompose": null,
+    "keep": {
+      "ranges": ["U+0030..U+0039", "U+0041..U+005A", "U+0061..U+007A"],
+      "scripts": []
+    }
+  },
+  "guard": {
+    "minLength": 2,
+    "maxLength": 5000
+  },
+  "regexes": {
+    "LOGIN_RE": {
+      "source": "a(?:uthentifizierungs|nmeld(?:ung|en))|(?:(?:n(?:ouvelleses|uevase|ewses)s|iniciarses|connex)io|anmeldedate|inlogge|sign[io])n|iniciarsessao|(?:authentifie|introduci|conecta|entr[ae])r|authenticate|s(?:econnect|identifi)er|novasessao|introduce|prihlasit|log(?:owani|uje|in)|zaloguj|connect|acceder",
+      "flags": "i"
+    },
+    "REGISTER_RE": {
+      "source": "(?:kontoerstelle|joi)n|cr(?:ea(?:reaccount|teaccount|rcuenta|account)|iarconta)|(?:nouveaucompt|creeruncompt|s?inscrir|unirs)e|re(?:gist(?:r(?:ier(?:ung|en)|a(?:rse|ti)|ar)|er)|j(?:estracj|oindre))|(?:otwor|utwor|zalo)zkonto|nuevacuenta|zarejestruj|getstarted|n(?:eues|owe)konto|newaccount|novaconta|(?:com(?:mence|eca)|(?:empez|junt)a)r|signup",
+      "flags": "i"
+    },
+    "RECOVERY_RE": {
+      "source": "(?:wiederherstell|zurucksetz)en|re(?:(?:initialis|stablec)er|s(?:tor(?:ing|e)|et)|(?:defini|staur[ae])r|c(?:uper[ae]|ove)r)|odzysk(?:iwani|aj)|(?:niepamiet|zapomni)a|pr(?:zypomn|oblem)|(?:troubl|aid)e|a[jy]uda|h(?:ilfe|elp)",
+      "flags": "i"
+    },
+    "MULTI_STEP_RE": {
+      "source": "p(?:rogres(?:s(?:ion|o)|o)|aso)|fortschritt|progress|s(?:chritt|t(?:age|ep))|etap[ae]|phase|krok",
+      "flags": "i"
+    },
+    "TROUBLE_RE": {
+      "source": "schwierigkeit|(?:niepamiet|ayud)a|(?:difficult|troubl|oubli|hilf)e|i(?:nciden(?:cia|t)|ssue)|vergessen|esquecido|olvidado|needhelp|zapomnia|questao|p(?:roblem|omoc)|forgot",
+      "flags": "i"
+    },
+    "PASSWORD_RE": {
+      "source": "p(?:hrasesecrete|ass(?:(?:phras|cod)e|wor[dt]))|(?:c(?:havesecret|lavesecret|ontrasen)|deseguranc)a|(?:(?:zugangs|secret)cod|clesecret)e|wachtwoord|codesecret|motdepasse|geheimnis|secret|h(?:asl(?:em|[ao])|eslo)|senha|key",
+      "flags": "i"
+    },
+    "PASSWORD_OUTLIER_RE": {
+      "source": "na(?:zwiskopanienskie|tionalid)|s(?:ocialsecurity|ecanswer)|odpowiedz|answer|userid",
+      "flags": "i"
+    },
+    "USERNAME_RE": {
+      "source": "gebruikersnaam|(?:ident(?:yfikato|ifi(?:cado|e))|benutze)r|numerklienta|identi(?:fiant|ty)|u(?:tilisateur|zytkownik|s(?:ername|uario?))|(?:screen|nick)name|nutzername|(?:anmeld|handl)e|pseudo",
+      "flags": "i"
+    },
+    "USERNAME_ATTR_RE": {
+      "source": "(?:custom|us)erid|login(?:name|id)|a(?:cc(?:ountid|t)|ppleid)",
+      "flags": "i"
+    },
+    "USERNAME_OUTLIER_RE": {
+      "source": "(?:nom(?:defamill|br)|tit[lr]|imi)e|(?:primeiro|sobre)nome|(?:company|middle|nach|vor)name|nazw(?:afirmy|isko)|firstname|apellido|lastname|prenom",
+      "flags": "i"
+    },
+    "EMAIL_RE": {
+      "source": "co(?:urriel|rrei?o)|email",
+      "flags": "i"
+    },
+    "EMAIL_ATTR_RE": {
+      "source": "usermail",
+      "flags": "i"
+    },
+    "TEL_RE": {
+      "source": "numerodetel|phonenumber|cellnumber|cellphone|tele(?:phone|fon[eo]?)|celular|mo(?:bile|vil)|mobil",
+      "flags": "i"
+    },
+    "CAPTCHA_ATTR_RE": {
+      "source": "(?:solvemedi|(?:key|fun|re|h)?captch)a",
+      "flags": "i"
+    },
+    "CREATE_ACTION_RE": {
+      "source": "n(?:o(?:wegohasla|(?:wehasl|v)o|uveau)|uevo|e[uw])|erstellen|cr(?:e(?:a[rt]e|er)|iar)|utworz|s(?:tworz|et)|crear|ustaw",
+      "flags": "i"
+    },
+    "CREATE_ACTION_ATTR_END_RE": {
+      "source": "(?:fst|1)\\b",
+      "flags": "i"
+    },
+    "RESET_ACTION_RE": {
+      "source": "(?:a(?:ktualisiere|nder)|z(?:urucksetze|mi[ae]))n|(?:re(?:initialise|stablece|defini)|mettreajou)r|a(?:ctualiz|tualiz|lter)ar|c(?:ambiar|hange)|update|reset",
+      "flags": "i"
+    },
+    "CONFIRM_ACTION_RE": {
+      "source": "(?:digitarnovament|ponowni)e|v(?:olveraescribi|erifi(?:ca|e))r|saisiranouveau|(?:erneuteingeb|wiederhol|bestatig)en|verif(?:izieren|y)|zweryfikuj|po(?:twierd|wtor)z|re(?:pe(?:t[ei]r|at)|type)|confirm|again",
+      "flags": "i"
+    },
+    "CONFIRM_ACTION_ATTR_END_RE": {
+      "source": "(?:snd|bis|2)\\b",
+      "flags": "i"
+    },
+    "STEP_ACTION_RE": {
+      "source": "(?:(?:f(?:ertigstell|ortfahr)|abschliess)e|p(?:rocha|om)i)n|getstarted|siguiente|(?:preceden|suivan|accep)t|(?:kontynuu|akceptu|dale)j|(?:finaliza|termin[ae]|anterio|weite)r|co(?:mplet(?:ar|e)|ntinu(?:ar|e)|fnij)|zakoncz|pro(?:ximo|ceed)|n(?:astepn|ext)|w(?:stecz|roc)|finish|zuruck|back",
+      "flags": "i"
+    },
+    "REMEMBER_ACTION_RE": {
+      "source": "pozostaczalogowany|angemeldetbleiben|(?:niewylogowu|zapamieta)j|lembrardemim|micherinnern|sesouvenirde|re(?:cordarme|member|ster)|manterme|mantener|stay|keep",
+      "flags": "i"
+    },
+    "SEARCH_ACTION_RE": {
+      "source": "wyszukiwark|recherche|znajdz|buscar|s(?:zukaj|earch|uche)|query|find",
+      "flags": "i"
+    },
+    "CURRENT_VALUE_RE": {
+      "source": "(?:be(?:stehend|for)|vorherig|aktuell)e|exist(?:ente|ing)|p(?:oprzedni|re(?:cedent|vious))|a(?:nt(?:erior|igo)|ctu[ae]l|tual)|existant|dernier|a(?:ktual|ncie)n|current|(?:ultim|viej)o|(?:letz|al)te|o(?:becn|ld)|last",
+      "flags": "i"
+    },
+    "HIDDEN_ATTR_RE": {
+      "source": "s(?:creenreade)?ronly|(?:move)?offscreen|(?:displaynon|a11yhid)e|\\b((?:is)?hidden)\\b",
+      "flags": "i"
+    },
+    "OAUTH_ATTR_RE": {
+      "source": "facebook|twitch|google|apple",
+      "flags": "i"
+    },
+    "TOS_RE": {
+      "source": "(?:datenschutzrichtlini|politicadeprivacidad|confidentialit|a(?:cknowledg|kceptuj|gre))e|nutzungsbedingungen|(?:consentimi?ent|prywatn|ac(?:ue|o)rd)o|o(?:chronadanych|swiadczam)|einwilligung|consentement|condi(?:cione|tion)s|term(?:osdeuso|inos|sof)|zustimmung|(?:privacida|understan|zgo)d|regulamin|guideline|consent|w(?:yrazam|arunki)|p(?:oli(?:tyk|cy)|rivacy)|accord",
+      "flags": "i"
+    },
+    "TWO_FA_RE": {
+      "source": "dwu(?:skladnik|etap)ow|(?:doublefacteu|(?:doblefac|zweifak|twofac)to)r|weryfikacyjn|verifica(?:c(?:ion|ao)|tion)|multifa(?:ct(?:eu|o)|k?to)r|(?:securitycod|doubleetap|authcod)e|zweischritte|(?:doisfatore|doispasso|kodsm)s|weryfikacj|jednorazow|autoryzacj|doblepaso|2(?:s(?:chritte|tep)|(?:etap[ae]|paso)s|fa)|twostep",
+      "flags": "i"
+    },
+    "TWO_FA_ATTR_RE": {
+      "source": "(?:authentication|approvals|email|login)code|phoneverification|challenge|t(?:wo(?:fa(?:ctor)?|step)|facode)|2fa|\\b([mt]fa)\\b",
+      "flags": "i"
+    },
+    "AUTHENTICATOR_ATTR_RE": {
+      "source": "a(?:pplicationdauthentification|ut(?:henti(?:(?:fiz|s)ierungsapp|cat(?:ionapp|or)|fi(?:cateu|kato)r)|enticador))|genera(?:torapp|dora)",
+      "flags": "i"
+    },
+    "OTP_ATTR_RE": {
+      "source": "totp(?:pin)?|o(?:netime|t[cp])|1time",
+      "flags": "i"
+    },
+    "OTP_OUTLIER_RE": {
+      "source": "wyslijjeszczeraz|wyslijponownie|n(?:(?:ue|o)vocodigo|ouveaucode|e(?:usenden|(?:uer|w)code))|(?:(?:prze|wy)slij|nowy)kod|re(?:enviar|send)|envoyer|senden|enviar|send",
+      "flags": "i"
+    },
+    "OTP_OUTLIER_ATTR_RE": {
+      "source": "email|sms",
+      "flags": "i"
+    },
+    "NEWSLETTER_RE": {
+      "source": "newsletter|b(?:ul|o)letin|mailing",
+      "flags": "i"
+    },
+    "NEWSLETTER_ATTR_RE": {
+      "source": "subscription|mailinglist|newsletter|emailform",
+      "flags": "i"
+    },
+    "IDENTITY_FULLNAME_ATTR_RE": {
+      "source": "addresscontact|contactperson|addressname|yourname|fullname|\\b(name)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_FIRSTNAME_ATTR_RE": {
+      "source": "givenname|firstn(?:ame)?|\\b(fname)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_MIDDLENAME_ATTR_RE": {
+      "source": "additionalname|middlen(?:ame)?|\\b(mname)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_LASTNAME_ATTR_RE": {
+      "source": "familyn(?:ame)?|lastn(?:ame)?|surname|\\b([ls]name)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_TELEPHONE_ATTR_RE": {
+      "source": "(?:national|contact)number|(?:tele)?phone|mobile|\\b(tel(?:national|local)?)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_TELEPHONE_OUTLIER_ATTR_RE": {
+      "source": "extension|security|co(?:untry|de)|prefix",
+      "flags": "i"
+    },
+    "IDENTITY_ADDRESS_ATTR_RE": {
+      "source": "(?:preferred|street)address|address(?:line(?:one|[1s])|1)|mailingaddr|bill(?:ing)?addr|\\b(mailaddr|addr(?:ess)?|street|line1)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_ADDRESS_LINES_ATTR_END_RE": {
+      "source": "(?:line(?:t(?:hree|wo)|[23]))\\b",
+      "flags": "i"
+    },
+    "IDENTITY_STATE_ATTR_RE": {
+      "source": "address(?:(?:provinc|stat)e|level1)|stateprovince|\\b(province|county|region|state)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_CITY_ATTR_RE": {
+      "source": "address(?:level2|town|city)|personalcity|\\b((?:local|c)ity|town)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_ZIPCODE_ATTR_RE": {
+      "source": "(?:address(?:postal|zip)|post)code|address(?:postal|zip)|postalcode|zipcode|\\b(zip)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_ORGANIZATION_ATTR_RE": {
+      "source": "organization(?:name)?|companyname|\\b(organization)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_COUNTRY_ATTR_RE": {
+      "source": "addresscountry(?:name)?|countryname|\\b(country)\\b",
+      "flags": "i"
+    },
+    "IDENTITY_COUNTRY_CODE_ATTR_RE": {
+      "source": "countrycode",
+      "flags": "i"
+    },
+    "CC_PREFIX_ATTR_RE": {
+      "source": "(?:payments?|new)card|c(?:ar(?:tecredit|d)|red(?:it(?:debit|card)|card))|stripe|vads",
+      "flags": "i"
+    },
+    "CC_NUMBER_ATTR_RE": {
+      "source": "num(?:ero(?:de)?)?carte|c(?:ardn(?:um|[or])|bnum|cno)|\\b(c(?:ard |c)number)\\b",
+      "flags": "i"
+    },
+    "CC_OUTLIER_ATTR_RE": {
+      "source": "c(?:ertificate|oupon)|logincard|voucher|promo",
+      "flags": "i"
+    },
+    "CC_CVC_ATTR_RE": {
+      "source": "c(?:ard(?:verification|code)|cv|sc|v[cv])|payments?code|\\b(c(?:cc(?:ode|vv|sc)|vn))\\b",
+      "flags": "i"
+    },
+    "CC_CODE_ATTR_RE": {
+      "source": "securitycode|cardpin|pincode",
+      "flags": "i"
+    },
+    "CC_NAME_ATTR_RE": {
+      "source": "accountholdername|card(?:holder)?name|cardholder|nameoncard|holdername|\\b(ccname)\\b",
+      "flags": "i"
+    },
+    "CC_EXP_ATTR_RE": {
+      "source": "expir(?:ation(?:monthyear|date)|ation|ydate|y)|cardexp(?:iration)?|\\b(ccexp(?:iration)?|expiry date)\\b",
+      "flags": "i"
+    },
+    "CC_EXP_MONTH_ATTR_RE": {
+      "source": "exp(?:ir(?:y(?:date(?:field)?mo|m[mo]?)|ationdatem[mo]|(?:ation|e)m[mo]?)|m[mo]?)|m(?:expiration|oisexp)|cbdatemo|cardm[mo]?|\\b(cc(?:expmonth|m(?:onth|m)))\\b",
+      "flags": "i"
+    },
+    "CC_EXP_MONTH_ATTR_END_RE": {
+      "source": "(?:m(?:onth|o|m))\\b",
+      "flags": "i"
+    },
+    "CC_EXP_YEAR_ATTR_RE": {
+      "source": "exp(?:ir(?:y(?:date(?:field)?year|y(?:yyy|ear|y)?)|ationdatey(?:y(?:yy)?|ear)|(?:ation|e)y(?:yyy|ear|y)?)|y(?:yyy|ear|y)?)|yexpiration|cbdateann|anne(?:ee)?xp|cardy(?:yyy|ear|y)?|\\b(cc(?:expyear|y(?:ear|[ry])))\\b",
+      "flags": "i"
+    },
+    "CC_EXP_YEAR_ATTR_END_RE": {
+      "source": "(?:y(?:ear|y))\\b",
+      "flags": "i"
+    },
+    "IFRAME_FIELD_ATTR_RE": {
+      "source": "s(?:tripeframe|ecurity)|c(?:ontrol|v[cv])|expiry|input|f(?:ield|orm)|p(?:bf|ci)",
+      "flags": "i"
+    },
+    "PAYMENT_ATTR_RE": {
+      "source": "c(?:heckout|ar[dt])|payment",
+      "flags": "i"
+    },
+    "DOCUMENT_ATTR_RE": {
+      "source": "s(?:ocialsecurity|ubscription)|membership|nationalid|i(?:nsurance|dcard)|p(?:asse?por|ermi)t|contract|licen[cs]e",
+      "flags": "i"
+    }
+  }
+}

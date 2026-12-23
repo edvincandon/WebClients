@@ -66,7 +66,6 @@ catalog:
     '@pmmmwh/react-refresh-webpack-plugin': ^0.6.3
     '@prometheus-io/client': ^0.16.1
     '@protontech/account': ^6.0.0
-    '@protontech/autofill': 0.0.44559069
     '@protontech/crypto': ^2.2.0
     # Shared so that every workspace importing the Drive SDK resolves the same version.
     '@protontech/drive-sdk': ^0.24.0
@@ -88,7 +87,6 @@ catalog:
     '@testing-library/jest-dom': ^8.0.0
     '@testing-library/react': ^16.3.3
     '@testing-library/user-event': ^14.6.15
-    '@tpe/quark-client': 1.25.0
     '@types/chrome': ^0.3.10
     '@types/fs-extra': ^11.0.4
     '@types/history': ^4.7.11
@@ -338,6 +336,9 @@ allowBuilds:
     netlify-cli: false
     protobufjs: false
     ttag-cli: false
+
+# External contributors: some patched packages are only reached through private dependencies.
+allowUnusedPatches: true
 
 # The Docs package sync job copies the Lexical patches from the matching @proton-docs/docs-editor release.
 patchedDependencies:

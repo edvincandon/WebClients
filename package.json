@@ -11,7 +11,6 @@
         "drive:test-index:staged": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/drive/tools/tests-mapping/test-index.ts --staged",
         "format:check": "oxfmt --check . '!{applications,packages,tests,utilities}/**' '!ci/bin/update-chargebee-iframe/**' && oxfmt --check utilities/app-versions utilities/local-sso",
         "format:write": "oxfmt --write . '!{applications,packages,tests,utilities}/**' '!ci/bin/update-chargebee-iframe/**' && oxfmt --write utilities/app-versions utilities/local-sso",
-        "preinstall": "node --experimental-strip-types utilities/repo-rules/src/enforce-pnpm/run.ts",
         "postinstall": "is-ci || (husky; pnpm run config-app)",
         "knip": "knip",
         "knip:staged": "node utilities/repo-rules/src/knip-staged/run.ts",
