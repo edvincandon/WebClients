@@ -1,0 +1,23 @@
+{
+    "name": "@protontech/fathom",
+    "version": "0.0.44559069",
+    "private": true,
+    "dependencies": {
+        "jsdom": "^11.12.0",
+        "@protontech/ml-inference": "0.0.44559069"
+    },
+    "license": "MPL-2.0",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "default": "./index.mjs"
+        }
+    },
+    "types": "./index.d.ts",
+    "author": "Edvin Candon <edvin.candon@proton.ch>",
+    "contributors": [
+        "Guðmundur Heimisson <gudmundur.heimisson@proton.ch>",
+        "Erik Rose <erik@mozilla.com> (https://www.grinchcentral.com)"
+    ],
+    "type": "module"
+}

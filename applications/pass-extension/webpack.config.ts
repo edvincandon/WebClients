@@ -122,7 +122,22 @@ appJSLoader.use.options.env.include = [
 const CS_LAYER = 'injection-client';
 const INJECTION_LAYERS = ['injection', CS_LAYER];
 
-const layeredJSLoaders = { oneOf: [{ issuerLayer: INJECTION_LAYERS, ...scriptJSLoader }, appJSLoader] };
+/** Vendored `@protontech` detection packages: compile to the same level as their npm
+ * release. Going through the default loaders adds ~10kb to the injected client. */
+const VENDORED_DETECTION_PACKAGES = /packages\/(autofill|fathom)\//;
+const { use: swcLoader, ...jsRule } = getJsLoader({ ...webpackOptions, hasReactRefresh: false });
+const detectionJSLoader = {
+    ...jsRule,
+    use: { ...swcLoader, options: { jsc: { ...swcLoader.options.jsc, target: 'es2019' } } },
+};
+
+const layeredJSLoaders = {
+    oneOf: [
+        { include: VENDORED_DETECTION_PACKAGES, ...detectionJSLoader },
+        { issuerLayer: INJECTION_LAYERS, ...scriptJSLoader },
+        appJSLoader,
+    ],
+};
 
 /** webpack calls `output.chunkFilename` without a chunk graph when it renders the chunk loading
  * runtime, so keep a reference to the compilation to read it from. */
@@ -222,7 +237,7 @@ const config: Configuration = {
                  * in their package.json. Set `fullySpecified: false` so webpack allows
                  * extensionless imports without throwing ESM resolution errors. */
                 test: /\.m?js$/,
-                include: /node_modules\/@protontech\/(autofill|ml-inference|fathom)/,
+                include: [/node_modules\/@protontech\/ml-inference/, VENDORED_DETECTION_PACKAGES],
                 resolve: { fullySpecified: false },
             },
             sideEffectsRule,

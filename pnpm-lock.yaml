@@ -294,9 +294,6 @@ catalogs:
     '@pmmmwh/react-refresh-webpack-plugin':
       specifier: ^0.6.3
       version: 0.6.3
-    '@protontech/autofill':
-      specifier: 0.0.44559069
-      version: 0.0.44559069
     '@protontech/crypto':
       specifier: ^2.2.0
       version: 2.2.0
@@ -4221,11 +4218,11 @@ importers:
         specifier: workspace:^
         version: link:../../packages/utils
       '@protontech/autofill':
-        specifier: 'catalog:'
-        version: 0.0.44559069
+        specifier: workspace:^
+        version: link:../../packages/autofill
       '@protontech/fathom':
-        specifier: 0.0.44559069
-        version: 0.0.44559069
+        specifier: workspace:^
+        version: link:../../packages/fathom
       '@redux-devtools/remote':
         specifier: ^0.9.5
         version: 0.9.5(react-redux@9.3.1(@types/react@18.3.33)(react@18.3.1)(redux@5.0.1))(react@18.3.1)(redux@5.0.1)
@@ -6128,6 +6125,15 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@noble/hashes@2.4.0))(msw@2.12.14(@types/node@26.6.12)(@typescript/typescript6@6.0.2))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.1)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/autofill:
+    dependencies:
+      '@protontech/fathom':
+        specifier: workspace:^
+        version: link:../fathom
+      '@protontech/ml-inference':
+        specifier: 0.0.44559069
+        version: 0.0.44559069
 
   packages/byoe:
     dependencies:
@@ -8042,6 +8048,15 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@noble/hashes@2.4.0))(msw@2.12.14(@types/node@26.6.12)(@typescript/typescript6@6.0.2))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.1)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/fathom:
+    dependencies:
+      '@protontech/ml-inference':
+        specifier: 0.0.44559069
+        version: 0.0.44559069
+      jsdom:
+        specifier: ^11.12.0
+        version: 11.12.0
 
   packages/features:
     dependencies:
@@ -10583,8 +10598,8 @@ importers:
         specifier: workspace:^
         version: link:../utils
       '@protontech/autofill':
-        specifier: 'catalog:'
-        version: 0.0.44559069
+        specifier: workspace:^
+        version: link:../autofill
       '@protontech/crypto':
         specifier: 'catalog:'
         version: 2.2.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)
@@ -17275,9 +17290,6 @@ packages:
   '@protontech/authenticator-rust-core@0.28.8':
     resolution: {integrity: sha512-1pjTHiWq+ok5BOJdnckBC9kEyvIb7H5t7/XoqYVov0RhX1+b0PPatiMlXem3pZDLE3n8TKRP567vGnnKHStAjw==}
 
-  '@protontech/autofill@0.0.44559069':
-    resolution: {integrity: sha512-O/8jTB2UQjXx0rQzwVlsqi91+fHA36wbBJ6o2FlnkSa8oiD4D/VX0uBc4xuwvAWr4bnCQoWej83foB16DK9klw==}
-
   '@protontech/bip39@1.1.0':
     resolution: {integrity: sha512-hm2m+L2AESN+/F0erIBqt3/qce8eHE0VbLj4uUjKx8PUFqZ1lB6boHwd5ZK4g+3EKq1lr/n596YTJXX6f6ITEg==}
 
@@ -17288,9 +17300,6 @@ packages:
     resolution: {integrity: sha512-A4h61EPWhq+9yYpE9VLOwnnlpTxjWSOWJHI9rrpjlDrUoQlWLT1ngw/6JUestAy2HsahkljcZk9h1EuKumjJ9g==}
     peerDependencies:
       '@protontech/crypto': ^2.2.0
-
-  '@protontech/fathom@0.0.44559069':
-    resolution: {integrity: sha512-IzJd1Rec+xyI4BJFiLC2dlUCI2Whfx6Cg8WaG2QWIxWRXv9yoB3U5jMB32zBfmwbqcQZRYq3K3XGo64YVrsCsw==}
 
   '@protontech/interval-tree@1.0.0':
     resolution: {integrity: sha512-XwC15KtHFwExKYfCn4d0i2sjV4XTSMlsmSAPZluczR9GHzwi7oCMBHOzhHg3EbhCYjqLJBAxGHFsepfKyfP9ng==}
@@ -17323,7 +17332,7 @@ packages:
     resolution: {integrity: sha512-oFt+SA6px6YMnQkZvYHY1X9W81yLXz239dnAgH4v8T20V2rpwdfMcj1scmT0QmVmPf5zXOhrD/Dt158joEtJrg==}
 
   '@protontech/proton-apps@1.1.0':
-    resolution: {integrity: sha256-Gf/YBNpgNqfgA+rv3zG0rPLfah/oUEQOKmQgmlE1m20=}
+    resolution: {integrity: sha512-0cv4qcNAlthkoYEGTlXc3xSrVLkPrrq4pUZJIHBOsOvqdI13RgKtgdXbRAsF0iBgn4MmcBSj1h+qLmxSV4iV9g==}
 
   '@protontech/telemetry@2.4.0':
     resolution: {integrity: sha512-Tn9W5tMrTLXG8R9c+FRI0xRm+hI3AtQSCJW0JwCbZYmIF9cnSw0qB6BHiO3LhsP2mPoWbqSBGqyEiDIuddusBA==}
@@ -21551,8 +21560,8 @@ packages:
   electron-to-chromium@1.5.487:
     resolution: {integrity: sha512-qWotOhQYeYEj+DK4+Y+cfPj44qiC6ETIiWtJLfmDJydED2BJJ7loPA4SfBbbrMI6X/X3tryJgxnY9nxsO545Zw==}
 
-  electron-windows-msix@git+https://github.com/Swiip/electron-windows-msix.git#f1c1f4f46439c7d94569afdedd9561d09d4a1c54:
-    resolution: {commit: f1c1f4f46439c7d94569afdedd9561d09d4a1c54, repo: https://github.com/Swiip/electron-windows-msix.git, type: git}
+  electron-windows-msix@https://codeload.github.com/Swiip/electron-windows-msix/tar.gz/f1c1f4f46439c7d94569afdedd9561d09d4a1c54:
+    resolution: {gitHosted: true, integrity: sha512-0EgSRypbBGe8BDgl9/7VlRJwhCQOdmQleyi6BKStcy8tWVqHbcUrPuDMVNfviFwOZxCp0EVZ7e1IRVTxeqjyEA==, tarball: https://codeload.github.com/Swiip/electron-windows-msix/tar.gz/f1c1f4f46439c7d94569afdedd9561d09d4a1c54}
     version: 2.0.4
 
   electron-winstaller@5.4.4:
@@ -29523,7 +29532,7 @@ snapshots:
       '@electron-forge/core-utils': 8.0.1(supports-color@11.0.0)
       '@electron-forge/maker-base': 8.0.1(supports-color@11.0.0)
       '@electron-forge/shared-types': 8.0.1(supports-color@11.0.0)
-      electron-windows-msix: git+https://github.com/Swiip/electron-windows-msix.git#f1c1f4f46439c7d94569afdedd9561d09d4a1c54(supports-color@11.0.0)
+      electron-windows-msix: https://codeload.github.com/Swiip/electron-windows-msix/tar.gz/f1c1f4f46439c7d94569afdedd9561d09d4a1c54(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -33095,14 +33104,6 @@ snapshots:
 
   '@protontech/authenticator-rust-core@0.28.8': {}
 
-  '@protontech/autofill@0.0.44559069':
-    dependencies:
-      '@protontech/fathom': 0.0.44559069
-      '@protontech/ml-inference': 0.0.44559069
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
   '@protontech/bip39@1.1.0': {}
 
   '@protontech/crypto@2.2.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)':
@@ -33129,14 +33130,6 @@ snapshots:
       exifreader: 4.46.0
     transitivePeerDependencies:
       - babel-plugin-macros
-
-  '@protontech/fathom@0.0.44559069':
-    dependencies:
-      '@protontech/ml-inference': 0.0.44559069
-      jsdom: 11.12.0
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
 
   '@protontech/interval-tree@1.0.0': {}
 
@@ -38382,7 +38375,7 @@ snapshots:
 
   electron-to-chromium@1.5.487: {}
 
-  electron-windows-msix@git+https://github.com/Swiip/electron-windows-msix.git#f1c1f4f46439c7d94569afdedd9561d09d4a1c54(supports-color@11.0.0):
+  electron-windows-msix@https://codeload.github.com/Swiip/electron-windows-msix/tar.gz/f1c1f4f46439c7d94569afdedd9561d09d4a1c54(supports-color@11.0.0):
     dependencies:
       '@electron/windows-sign': 1.2.2(supports-color@11.0.0)
       '@malept/cross-spawn-promise': 2.0.0
