@@ -3,6 +3,7 @@ import { formCandidateSelector, kInputIteratorSelector } from "@protontech/autof
 import { walkUpWhile } from "./dom";
 import type { HTMLFieldElement } from "./field";
 import { attrIgnored, isIgnored } from "./flags";
+import { composedCount, composedQueryAll } from "./shadow/tree";
 import { isVisibleField } from "./visible";
 
 /* Some form elements - notably submit buttons - can be located
@@ -10,7 +11,7 @@ import { isVisibleField } from "./visible";
  * pipeline on. Heuristics have shown little disturbance in the
  * model's precision when trying to resolve a parent element as
  * long as it doesn't contain any other form */
-export const getFormParent = (form: HTMLElement) => walkUpWhile(form, MAX_FORM_FIELD_WALK_UP)((el) => el.querySelectorAll(formCandidateSelector).length <= 1);
+export const getFormParent = (form: HTMLElement) => walkUpWhile(form, MAX_FORM_FIELD_WALK_UP)((el) => composedCount(el, formCandidateSelector) <= 1);
 
 export interface FormInputIterator {
   prev: (el: HTMLElement, tagNameFilter?: string) => HTMLElement | null;
@@ -18,7 +19,7 @@ export interface FormInputIterator {
 }
 
 export const createInputIterator = (form: HTMLElement) => {
-  const formEls = Array.from(form.querySelectorAll<HTMLElement>(kInputIteratorSelector)).filter(isVisibleField);
+  const formEls = composedQueryAll(form, kInputIteratorSelector).filter(isVisibleField);
 
   const getAdjacent = (el: HTMLElement, offset: number, tagNameFilter?: string): HTMLElement | null => {
     const idx = formEls.indexOf(el);
@@ -35,7 +36,7 @@ export const createInputIterator = (form: HTMLElement) => {
 };
 
 export const selectFormCandidates = (root: Document | HTMLElement = document) => {
-  const candidates = Array.from(root.querySelectorAll<HTMLElement>(formCandidateSelector));
+  const candidates = composedQueryAll(root, formCandidateSelector);
   return candidates.filter((form) => !isIgnored(form) && !attrIgnored(form));
 };
 
@@ -73,10 +74,10 @@ export const getFormComplexity = (form: HTMLElement, options: FormComplexityOpti
   }
 
   /** Semantic groupings - indicates structured/sectioned forms */
-  score += form.querySelectorAll("fieldset, [role='group'], [role='radiogroup']").length * 0.2;
+  score += composedCount(form, "fieldset, [role='group'], [role='radiogroup']") * 0.2;
 
   /** Container density - captures layout complexity. */
-  for (const el of form.querySelectorAll("div, section")) {
+  for (const el of composedQueryAll(form, "div, section")) {
     if (el.children.length > 1) score += 0.2;
   }
 

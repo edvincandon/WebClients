@@ -21,6 +21,7 @@ import {
 import { any } from "@protontech/autofill/utils/combinators";
 import { getNodeRect } from "@protontech/autofill/utils/dom";
 import { matchAuthenticator, matchOtpAttr, matchOtpFieldOutlier, matchTwoFa } from "@protontech/autofill/utils/re";
+import { flatTreeText } from "@protontech/autofill/utils/shadow/tree";
 
 type SiblingMatchOptions = { type: string | null; rect: ReturnType<typeof getNodeRect> };
 
@@ -99,7 +100,7 @@ export const outlierInputCount = feature("outlierInputCount", { mfaCandidates },
 
 export const outlierEmailMatchRaw = feature("outlierEmailMatch", { outlierCandidate, fieldForm }, (p) => {
   if (!p.outlierCandidate) return 0;
-  return (p.fieldForm?.element.innerText ?? "").match(/[a-z0-9*._-]@/gi)?.length ?? 0;
+  return (p.fieldForm ? flatTreeText(p.fieldForm.element) : "").match(/[a-z0-9*._-]@/gi)?.length ?? 0;
 });
 
 export const outlierEmailMatchScaled = featureScaled(outlierEmailMatchRaw, 0, 2);
