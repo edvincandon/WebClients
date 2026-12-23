@@ -374,6 +374,21 @@ describe('Client controller', () => {
             ctrl.destroy();
         });
 
+        test('should not start when stopped while asking for the frame visibility', async () => {
+            setFrameVisibility('hidden');
+            await ctrl.init();
+            await vi.runAllTimersAsync();
+            const [onEvent] = mockObserver.subscribe.mock.calls[0];
+
+            const visible = Promise.withResolvers<boolean>();
+            assertFrameVisible.mockReturnValue(visible.promise);
+            void onEvent({ type: 'mutation', reason: 'ShadowRoot' });
+            ctrl.destroy();
+            visible.resolve(true);
+            await vi.runAllTimersAsync();
+            expect(mockClientFactory).not.toHaveBeenCalled();
+        });
+
         test('should clean up deferred subscription on destroy', async () => {
             setFrameVisibility('hidden');
             await ctrl.init();
@@ -388,6 +403,19 @@ describe('Client controller', () => {
 
             expect(unsubscribeSpy).toHaveBeenCalled();
             expect(ctrl.deferredUnsubscribe).toBeUndefined();
+        });
+
+        test('should not trigger client start on a new shadow root when frame remains hidden', async () => {
+            setFrameVisibility('hidden');
+            await ctrl.init();
+
+            const subscribe = mockObserver.subscribe.mock.calls[0][0];
+            await subscribe({ type: 'mutation', reason: 'ShadowRoot' });
+            await vi.runAllTimersAsync();
+
+            expect(mockClientFactory).not.toHaveBeenCalled();
+            expect(ctrl.deferred).toBe(true);
+            ctrl.destroy();
         });
 
         test('should trigger client start on mutation events when deferred', async () => {

@@ -1,5 +1,6 @@
 import {
     clearDetectionCache,
+    compareTreeOrder,
     createRulesetRegistry,
     flagOverride,
     flagSubtreeAsIgnored,
@@ -17,7 +18,6 @@ import type { Fnode } from '@protontech/fathom';
 import { createModelProvider } from '@proton/pass/lib/extension/model-artifact/model-artifact';
 import type { DetectionRulesMatch } from '@proton/pass/lib/extension/rules/types';
 import type { Callback, Maybe, MaybeNull } from '@proton/pass/types/utils';
-import { compareDomNodes } from '@proton/pass/utils/dom/sort';
 import { prop } from '@proton/pass/utils/fp/lens';
 import { truthy } from '@proton/pass/utils/fp/predicates';
 import { liftSort } from '@proton/pass/utils/fp/sort';
@@ -232,7 +232,7 @@ export const createDetectorService = (config: DetectorConfig) => {
             return {
                 form: formFNode.element as HTMLElement,
                 formType,
-                fields: fields.sort(liftSort(compareDomNodes<HTMLInputElement>, prop('field'))),
+                fields: fields.sort(liftSort(compareTreeOrder, prop('field'))),
             };
         });
 
