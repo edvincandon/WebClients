@@ -1,4 +1,4 @@
-import { isEditorFrame, isVisible } from '@protontech/autofill';
+import { composedQuery, isEditorFrame, isVisible } from '@protontech/autofill';
 
 import browser from '@proton/pass/lib/globals/browser';
 import type { Maybe } from '@proton/pass/types/utils';
@@ -164,7 +164,7 @@ export const assertFrameVisible = async (mainFrame: boolean) => {
     const { childElementCount, clientHeight, clientWidth } = document.documentElement;
     if (childElementCount === 0) return false; /** Empty frame */
     if (isNegligableFrameRect(clientWidth, clientHeight)) return false;
-    if (document.querySelector('input, select, iframe') === null) return false;
+    if (composedQuery(document, 'input, select, iframe') === null) return false;
 
     /** Do not rely on frame parent visibility cache during
      * frame visibility assertions. This could lead to false

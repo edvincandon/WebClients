@@ -1,15 +1,13 @@
 import {
     getIgnoredParent,
     getParentFormPrediction,
-    isCustomElementWithShadowRoot,
     isPrediction,
+    isShadowRoot,
     removeClassifierFlags,
     removeProcessedFlag,
 } from '@protontech/autofill';
 import debounce from 'lodash/debounce';
 
-import type { MaybeNull } from '@proton/pass/types/utils';
-import { getActiveElement } from '@proton/pass/utils/dom/active-element';
 import { TopLayerManager } from '@proton/pass/utils/dom/popover';
 import { isHTMLElement, isInputElement } from '@proton/pass/utils/dom/predicates';
 import { debounceBuffer } from '@proton/pass/utils/fp/control';
@@ -27,11 +25,10 @@ import {
     isProcessableInput,
     isRemovedNodeOfInterest,
 } from '../detector/detector.utils';
+import { createShadowObserver } from './client.shadow';
 
 type PageObserverState = {
     idle: boolean;
-    /* mutation observer watching the DOM tree */
-    observer: MaybeNull<MutationObserver>;
     /* mutations counter for sanity checks */
     staleMutationsCount: number;
 };
@@ -60,7 +57,6 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
     const listeners = createListenerStore();
     const state: PageObserverState = {
         idle: true,
-        observer: null,
         staleMutationsCount: 0,
     };
 
@@ -87,19 +83,21 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
      * - Attribute changes on nodes of interest
      * - Dynamic input type changes that may affect detectors
      * - Auto-adjusts config to prevent mutation loops */
-    const onMutation = (mutations: MutationRecord[]) => {
+    const onMutation = (root: Node) => (mutations: MutationRecord[], observer: MutationObserver) => {
         const triggerFormChange = mutations.some((mutation) => {
             if (mutation.type === 'childList') {
                 state.staleMutationsCount = 0;
 
-                /** Skip irrelevant mutation targets early */
-                if (!isParentOfInterest(mutation.target)) return false;
+                /** Skip irrelevant mutation targets early. A shadow root
+                 * is not an element: its host stands for it instead */
+                const target = isShadowRoot(mutation.target) ? mutation.target.host : mutation.target;
+                if (target === mutation.target && !isParentOfInterest(target)) return false;
 
                 const deletedFields = Array.from(mutation.removedNodes).some(isRemovedNodeOfInterest);
                 const addedFields = Array.from(mutation.addedNodes).some(isAddedNodeOfInterest);
 
-                if (addedFields) onNewField(mutation.target as HTMLElement);
-                if (deletedFields) onDeletedField(mutation.target as HTMLElement);
+                if (addedFields) onNewField(target as HTMLElement);
+                if (deletedFields) onDeletedField(target as HTMLElement);
 
                 return addedFields || deletedFields;
             }
@@ -131,8 +129,8 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
                  * certain configurations that can trigger mutation observer loops */
                 if (state.staleMutationsCount > 25) {
                     const config = getObserverConfig(ATTRIBUTES_FILTER.filter((attr) => attr !== attributeName));
-                    state.observer?.disconnect();
-                    state.observer = listeners.addObserver(document.body, onMutation, config);
+                    observer.disconnect();
+                    observer.observe(root, config);
                 }
 
                 return hasProcessableFields(target);
@@ -185,20 +183,7 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
      * inputs that aren't explicitly ignored. */
     const onFocusIn = ({ target }: Event) => {
         if (target && isHTMLElement(target)) {
-            const trigger = (() => {
-                if (isProcessableInput(target)) return true;
-
-                /** Custom elements may encapsulate the actual active
-                 * input element within their shadow DOM */
-                if (isCustomElementWithShadowRoot(target)) {
-                    const active = getActiveElement(target.shadowRoot);
-                    return active && isHTMLElement(active) && isProcessableInput(active);
-                }
-
-                return false;
-            })();
-
-            if (trigger) {
+            if (isProcessableInput(target)) {
                 onNewField(target); /** Form may have been flagged as hidden */
                 void pubsub.publish({ type: 'mutation', reason: 'FocusIn' });
             }
@@ -208,11 +193,29 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
     const onResize = debounce((event: Event) => pubsub.publish({ type: 'event', event }), 150);
     const onEvent = (event: Event) => pubsub.publish({ type: 'event', event });
 
+    /** Shadow roots with fields are watched as the document is */
+    const onShadowRoot = (root: ShadowRoot, signal: AbortSignal) => {
+        onNewField(root.host as HTMLElement); /** Form may have been ignored for its lack of fields */
+
+        const observer = new MutationObserver(onMutation(root));
+        observer.observe(root, getObserverConfig(ATTRIBUTES_FILTER));
+        signal.addEventListener('abort', () => observer.disconnect());
+
+        root.addEventListener('transitionend', onTransitionEnd, { signal });
+        root.addEventListener('animationend', onTransitionEnd, { signal });
+        root.addEventListener('focusin', onFocusIn, { signal });
+    };
+
+    const shadow = createShadowObserver({
+        onChange: () => pubsub.publish({ type: 'mutation', reason: 'ShadowRoot' }),
+        onRoot: onShadowRoot,
+    });
+
     const observe = () => {
         if (state.idle) {
             logger.debug('[PageObserver] watching for changes..');
             state.idle = false;
-            state.observer = listeners.addObserver(document.body, onMutation, getObserverConfig(ATTRIBUTES_FILTER));
+            listeners.addObserver(document.body, onMutation(document.body), getObserverConfig(ATTRIBUTES_FILTER));
             listeners.addListener(document.body, 'transitionend', onTransitionEnd);
             listeners.addListener(document.body, 'animationend', onTransitionEnd);
             listeners.addListener(document.body, 'focusin', onFocusIn);
@@ -224,6 +227,7 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
             /** Sub-frames may have deferred initialization */
             if (!mainFrame) listeners.addListener(window, 'resize', onResize);
 
+            shadow.observe();
             TopLayerManager.connect();
         }
     };
@@ -234,7 +238,7 @@ export const createClientObserver = (mainFrame: boolean): ClientObserver => {
         listeners.removeAll();
         onTransitionEnd.cancel();
         TopLayerManager.disconnect();
-        state.observer = null;
+        shadow.destroy();
         state.idle = true;
     };
 
