@@ -37,6 +37,7 @@ describe('Autofill utils', () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         vi.clearAllMocks();
         input = document.createElement('input');
+        document.body.replaceChildren(input);
         dispatchEvent = vi.spyOn(input, 'dispatchEvent').mockReturnValue(true);
         inputClick = vi.spyOn(input, 'click').mockImplementation(() => {});
         inputFocus = vi.spyOn(input, 'focus').mockImplementation(() => {});
