@@ -1,9 +1,12 @@
 import {
+    isFieldHost,
     isHidden,
     isIgnored,
     isProcessed,
     selectFormCandidates,
     selectInputCandidates,
+    shadowPiercingContains,
+    shadowRegistry,
     shallowShadowQuerySelector,
 } from '@protontech/autofill';
 
@@ -39,19 +42,18 @@ export const isProcessableInput = or(isUnprocessedInput, isHidden);
 const hasProcessableForms = (target?: Document | HTMLElement) =>
     selectFormCandidates(target).some(or(isUnprocessed, isHidden));
 
-export const hasProcessableFields = (target?: Document | HTMLElement) =>
-    selectInputCandidates(target).some(isProcessableInput);
+export const hasProcessableFields = (target?: ParentNode) => selectInputCandidates(target).some(isProcessableInput);
 
 export const hasProcessableNodes = or(hasProcessableForms, hasProcessableFields);
 
 /** Filters potential form/field containers by:
- * - Valid HTMLElement with children
+ * - Valid HTMLElement with children, or a host with fields in its shadow root
  * - Non-blacklisted ARIA roles
  * - Non-blacklisted HTML tags
  * Used to optimize mutation/transition checks */
 export const isParentOfInterest = (node: Node | EventTarget): node is HTMLElement => {
     if (!isHTMLElement(node)) return false;
-    if (node.childElementCount === 0) return false;
+    if (node.childElementCount === 0 && !isFieldHost(node)) return false;
     if (node.role && IGNORED_ROLES.has(node.role)) return false;
     return !IGNORED_TAGS.has(node.tagName);
 };
@@ -63,7 +65,20 @@ const isNodeOfInterestFactory =
 
 export const isNodeOfInterest = isNodeOfInterestFactory(isParentOfInterest);
 export const isAddedNodeOfInterest = isNodeOfInterestFactory(hasProcessableFields);
-export const isRemovedNodeOfInterest = isNodeOfInterestFactory((el) => el.querySelector('form, input') !== null);
+
+/** The registry prunes removed roots later: their hosts can still match here. An element and its
+ * content are all connected or all detached. This check is cheap and comes first, as pages can
+ * remove thousands of nodes at once. */
+const containsFieldRoot = (el: HTMLElement) => {
+    const { isConnected } = el; /** `true` if moved rather than removed */
+    return Array.from(shadowRegistry.fieldRoots).some(
+        ({ host }) => host.isConnected === isConnected && shadowPiercingContains(el, host as HTMLElement)
+    );
+};
+
+export const isRemovedNodeOfInterest = isNodeOfInterestFactory(
+    (el) => el.querySelector('form, input') !== null || containsFieldRoot(el)
+);
 
 export const selectNodeFromPath = (root: HTMLElement | Document, [head, ...tail]: string[]): MaybeNull<HTMLElement> => {
     const start = shallowShadowQuerySelector(root, head);

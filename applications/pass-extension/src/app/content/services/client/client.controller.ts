@@ -138,6 +138,9 @@ export const createClientController = ({
             controller.deferred = true;
 
             const isDeferredStartTrigger = async (evt: ClientObserverEvent): Promise<boolean> => {
+                /** Roots present at start are reported too. This is not a sign of activity:
+                 * the frame can be hidden. */
+                if (evt.type === 'mutation' && evt.reason === 'ShadowRoot') return assertFrameVisible(mainFrame);
                 /** DOM mutations are considered valid triggers as they indicate the frame
                  * is actively being modified, suggesting it's not a static/tracking frame */
                 if (evt.type === 'mutation') return true;
@@ -151,7 +154,8 @@ export const createClientController = ({
 
             const unsubscribe = observer.subscribe(async (evt) => {
                 if (controller.instance) return controller.deferredUnsubscribe?.();
-                if (await isDeferredStartTrigger(evt)) {
+                /** May have been stopped while asking for the frame visibility */
+                if ((await isDeferredStartTrigger(evt)) && controller.deferred) {
                     /** start & flush immediately when deferred */
                     void controller.start();
                     void controller.start.flush();
