@@ -1,5 +1,6 @@
 import type { Maybe } from '../../types/utils';
 import { isFormElement } from './predicates';
+import { getParent } from './tree';
 
 export const parseFormAction = (form: HTMLElement): Maybe<string> => {
     const isForm = isFormElement(form);
@@ -20,7 +21,7 @@ export const isElementBusy = (el: HTMLElement): boolean =>
 /** Walks up the DOM tree to check if an element is contained within
  * a busy DOM element.*/
 export const isParentBusy = (el: HTMLElement): boolean => {
-    const parent = el.parentElement;
+    const parent = getParent(el);
     if (!parent) return false;
     return isElementBusy(parent) || isParentBusy(parent);
 };
