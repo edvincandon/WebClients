@@ -1,6 +1,6 @@
 import type { MaybeNull } from '@proton/pass/types/utils';
 
-import { isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
+import { computeIconShift, isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
 
 describe('resolveInjectionAnchor', () => {
     beforeEach(() => {
@@ -149,6 +149,42 @@ describe('shouldCreateStackingContext', () => {
         const scrollParent = document.getElementById('scrollParent')!;
 
         expect(shouldCreateContainingBlock(target, form, scrollParent)).toBe(false);
+    });
+});
+
+describe('computeIconShift', () => {
+    const rect = (left: number, width: number) => () => ({ left, width }) as DOMRect;
+    const options = { x: 280, y: 10, radius: 10, maxShift: 150 };
+
+    beforeEach(() => (document.body.innerHTML = ''));
+    afterEach(() => vi.restoreAllMocks());
+
+    test.each(['open', 'closed'] as const)('should avoid elements next to an input directly under an %s root', (mode) => {
+        const host = document.body.appendChild(document.createElement('x-input'));
+        const root = host.attachShadow({ mode });
+        root.innerHTML = '<input /><button>show</button>';
+
+        const input = root.querySelector('input')!;
+        const button = root.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        root.elementsFromPoint = () => [button, input];
+        document.elementsFromPoint = () => [host, document.body];
+
+        expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
+    });
+
+    test('should avoid elements over the host of the input', () => {
+        const host = document.body.appendChild(document.createElement('x-input'));
+        const button = document.body.appendChild(document.createElement('button'));
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = '<input />';
+
+        const input = root.querySelector('input')!;
+        button.getBoundingClientRect = rect(260, 40);
+        root.elementsFromPoint = () => [input];
+        document.elementsFromPoint = () => [button, host, document.body];
+
+        expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
     });
 });
 

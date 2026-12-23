@@ -4,8 +4,10 @@ import { PASS_DEFAULT_THEME } from '@proton/pass/constants';
 import { resolveSubdomain } from '@proton/pass/lib/urls/utils/utils';
 import type { Callback, MaybeNull } from '@proton/pass/types/utils';
 import type { PassElementsConfig } from '@proton/pass/types/utils/dom';
+import { getActiveElement } from '@proton/pass/utils/dom/active-element';
 import { type CustomElementRef, createCustomElement } from '@proton/pass/utils/dom/create-element';
 import { POPOVER_SUPPORTED, getActiveModal, getClosestModal } from '@proton/pass/utils/dom/popover';
+import { getClosest } from '@proton/pass/utils/dom/tree';
 import { safeCall } from '@proton/pass/utils/fp/safe-call';
 import { createListenerStore } from '@proton/pass/utils/listener/factory';
 import { logger } from '@proton/pass/utils/logger';
@@ -50,7 +52,7 @@ const createIframeRoot = (rootTag: string, target?: HTMLElement) =>
         styles: ProtonPassRootStyles,
     });
 
-const getClosestFocusTrap = (target: MaybeNull<Element>) => target?.closest<HTMLElement>(kFocusTrapSelector) ?? null;
+const getClosestFocusTrap = (target: MaybeNull<Element>) => target && getClosest(target, kFocusTrapSelector);
 
 export const createInlineRegistry = (elements: PassElementsConfig) => {
     const listeners = createListenerStore();
@@ -115,7 +117,7 @@ export const createInlineRegistry = (elements: PassElementsConfig) => {
                 const nextParent =
                     (anchor
                         ? (getClosestModal(anchor) ?? getClosestFocusTrap(anchor))
-                        : (getActiveModal() ?? getClosestFocusTrap(document.activeElement))) ?? document.body;
+                        : (getActiveModal() ?? getClosestFocusTrap(getActiveElement()))) ?? document.body;
 
                 const parent = activeRoot?.customElement.parentElement;
 

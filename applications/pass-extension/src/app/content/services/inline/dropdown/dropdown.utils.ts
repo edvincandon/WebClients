@@ -1,4 +1,4 @@
-import { isShadowRoot } from '@protontech/autofill';
+import { getShadowHosts } from '@protontech/autofill';
 
 import { deriveAliasPrefix } from '@proton/pass/lib/alias/alias.utils';
 import { clientStatusResolved } from '@proton/pass/lib/client';
@@ -43,9 +43,8 @@ export const onBackdropClick = (getField: () => Maybe<FieldHandle>, effect: () =
     const excluded = (() => {
         const field = getField();
         if (!field) return [];
-        const rootNode = field.element.getRootNode();
-        const host = isShadowRoot(rootNode) ? rootNode.host : null;
-        return [field.icon?.element, field.element, host].filter(truthy);
+        /** Events coming from a shadow root are retargeted to its host */
+        return [field.icon?.element, field.element, ...getShadowHosts(field.element)].filter(truthy);
     })();
 
     if (!target || !excluded.includes(target)) effect();
