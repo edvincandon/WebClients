@@ -6,6 +6,7 @@ import { getLabelFor } from "./dom";
 import { getAutocompletes } from "./extract";
 import { getCachedSubType, isClassifiable, setCachedSubType } from "./flags";
 import { matchCCExp, matchCCExpMonth, matchCCExpYear, matchCCFirstName, matchCCLastName, matchCCName, matchCCNumber, matchCCOutlier, matchCCSecurityCode, matchCCV } from "./re";
+import { composedText } from "./shadow/tree";
 import { sanitizeString, sanitizeStringWithSpaces } from "./text";
 import { isVisible } from "./visible";
 
@@ -78,7 +79,8 @@ const getExpirationFormatFromPattern = (pattern: string): CCExpirationFormat | u
 const getCCFormatHaystack = (input: HTMLInputElement): string => {
   const { placeholder, className, id, name } = input;
   const ariaLabel = input.getAttribute("aria-label");
-  const label = getLabelFor(input)?.innerText;
+  const labelEl = getLabelFor(input);
+  const label = labelEl ? composedText(labelEl) : undefined;
   return [className, id, name, ariaLabel, placeholder.replace(/\s/g, ""), label?.replace(/\s/g, "")].filter(Boolean).join(" ").toUpperCase();
 };
 
@@ -242,7 +244,8 @@ export const getCCHaystack = (field: HTMLElement): string => {
   const label = sanitizeString(
     (() => {
       if (!labelEl) return "";
-      if (labelEl.innerText) return labelEl.innerText;
+      const text = composedText(labelEl);
+      if (text) return text;
       if (labelEl.childElementCount === 0) return "";
       return Array.from(labelEl.children)
         .map((el) => (el as HTMLElement)?.innerText ?? "")

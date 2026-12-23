@@ -1,13 +1,15 @@
 import { kFieldLabelSelector } from "@protontech/autofill/constants/selectors";
+import { isShadowRoot } from "./shadow-dom";
+import { composedClosest, composedContains, composedParent, composedQuery, composedText, renderedParent } from "./shadow/tree";
 
 export const closestParent = (start: HTMLElement, match: (el: HTMLElement) => boolean): HTMLElement | null => {
-  const parent = start.parentElement;
+  const parent = composedParent(start);
   if (!parent) return null;
   return match(parent) ? parent : closestParent(parent, match);
 };
 
 export const parentQuery = (start: HTMLElement, match: (parent: HTMLElement) => HTMLElement | null, maxIterations = 1): HTMLElement | null => {
-  const parent = start?.parentElement;
+  const parent = start && composedParent(start);
   if (!parent) return null;
   const result = match(parent);
   return result || maxIterations <= 0 ? result : parentQuery(parent, match, maxIterations - 1);
@@ -16,7 +18,7 @@ export const parentQuery = (start: HTMLElement, match: (parent: HTMLElement) => 
 export const walkUpWhile =
   (start: HTMLElement, maxIterations: number) =>
   (check: (parent: HTMLElement, candidate: HTMLElement) => boolean): HTMLElement => {
-    const parent = start.parentElement;
+    const parent = composedParent(start);
     if (maxIterations <= 0 || parent === null) return start;
 
     return check(parent, start) ? walkUpWhile(parent, maxIterations - 1)(check) : start;
@@ -27,7 +29,7 @@ export const walkUpWhile =
 export const getNthParent =
   (el: HTMLElement) =>
   (n: number): HTMLElement => {
-    const parent = el.parentElement;
+    const parent = composedParent(el);
     return parent === null || n === 0 ? el : getNthParent(parent)(n - 1);
   };
 
@@ -50,29 +52,37 @@ export const matchPreviousSibling = (el: Element, match: (el: Element) => boolea
   return matchPreviousSibling(prevEl, match);
 };
 
-export const matchPreviousNonEmptySibling = (el: Element) => matchPreviousSibling(el, (el) => el instanceof HTMLElement && el.innerText.trim().length > 0);
+export const matchPreviousNonEmptySibling = (el: Element) => matchPreviousSibling(el, (el) => el instanceof HTMLElement && composedText(el).trim().length > 0);
+
+/* An id only makes sense within its own tree. For a field in a shadow
+ * root, the label may also be targeting one of its hosts instead. */
+const getDirectLabelFor = (el: HTMLElement): HTMLElement | null => {
+  const forId = el.getAttribute("id") ?? el.getAttribute("name");
+  const root = el.getRootNode();
+  const selector = `label[for="${forId}"]`;
+  if (!isShadowRoot(root)) return document.querySelector<HTMLElement>(selector);
+  return (forId ? root.querySelector<HTMLElement>(selector) : null) ?? getDirectLabelFor(root.host as HTMLElement);
+};
 
 /* Returns a field's label if any. Falls back to the
  * closest label if none found for the current element's
  * id. Defaults to the inputs parent element if no match */
 export const getLabelFor = (el: HTMLElement): HTMLElement | null => {
-  const forId = el.getAttribute("id") ?? el.getAttribute("name");
-
   /** 1. Direct label match */
-  const label = document.querySelector<HTMLElement>(`label[for="${forId}"]`);
+  const label = getDirectLabelFor(el);
   if (label) return label;
 
   /** 2. Find enclosing ancestor label */
-  const parentLabel = el.closest("label");
+  const parentLabel = composedClosest(el, "label");
   if (parentLabel) return parentLabel;
 
   /* 3. Find sibling label if not ancestor (eg: form in a `table` layout
    * where the label will be located in sibling `<td>` */
-  const closestLabel = parentQuery(el, (parent) => parent.querySelector("label:not([for])"), 1);
+  const closestLabel = parentQuery(el, (parent) => composedQuery(parent, "label:not([for])"), 1);
   if (closestLabel) return closestLabel;
 
   /** 4. Find sibling label-like element if no labels found */
-  const labelLike = parentQuery(el, (parent) => parent.querySelector(kFieldLabelSelector), 1);
+  const labelLike = parentQuery(el, (parent) => composedQuery(parent, kFieldLabelSelector), 1);
   if (labelLike) return labelLike;
 
   /* 5. Fallback to the first previous sibling element with some inner text */
@@ -102,8 +112,8 @@ export const pruneNested = (els: HTMLElement[]) => {
   return els.reduce<HTMLElement[]>((acc, el) => {
     for (let i = 0; i <= acc.length - 1; i++) {
       if (acc[i] === el) continue;
-      if (acc[i].contains(el)) return acc;
-      if (el.contains(acc[i])) {
+      if (composedContains(acc[i], el)) return acc;
+      if (composedContains(el, acc[i])) {
         acc[i] = el;
         return acc;
       }
@@ -119,7 +129,9 @@ export const pruneNested = (els: HTMLElement[]) => {
  * early return as we're most likely on the root node */
 export const getCommonAncestor = (elementA: HTMLElement, elementB: HTMLElement): HTMLElement => {
   if (elementA === elementB) return elementA;
-  return elementA.contains(elementB) ? elementA : elementA.parentElement ? getCommonAncestor(elementA.parentElement, elementB) : elementA;
+  if (composedContains(elementA, elementB)) return elementA;
+  const parent = composedParent(elementA);
+  return parent ? getCommonAncestor(parent, elementB) : elementA;
 };
 
 /* Recursively finds the first parent element that is positioned
@@ -127,9 +139,9 @@ export const getCommonAncestor = (elementA: HTMLElement, elementB: HTMLElement):
  * parameter for performance reasons, as we aim to avoid unnecessary
  * traversals of the DOM tree. */
 const findStackedParent = (el: HTMLElement, cache: HTMLElement[] = [], maxIterations: number): HTMLElement | null => {
-  if (cache.some((group) => group.contains(el))) return null;
+  if (cache.some((group) => composedContains(group, el))) return null;
 
-  const parent = el.parentElement;
+  const parent = renderedParent(el);
   if (maxIterations === 0 || !parent) return null;
 
   const computedStyle = getComputedStyle(parent);

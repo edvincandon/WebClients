@@ -13,6 +13,10 @@ import { isTopFrame } from "./exclusion";
 import { flagCluster, isClassifiable } from "./flags";
 import { selectFormCandidates } from "./form";
 import { isIFrameField } from "./iframe";
+import { getOverridableForms } from "./overrides";
+import { isShadowElement } from "./shadow-dom";
+import { shadowRegistry } from "./shadow/registry";
+import { composedContains, composedQuery, composedQueryAll } from "./shadow/tree";
 
 const { clusters } = clustering;
 
@@ -74,24 +78,41 @@ const handleSingletonCluster = (cluster: HTMLElement[]) => {
      * would be "un-selectable" via DOM querying */
     if (parent.tagName === "HTML") return false;
     if (candidate === node) return true;
-    return candidate.querySelectorAll(kButtonSelector).length === 0;
+    return composedQuery(candidate, kButtonSelector) === null;
   });
 };
 
-export const resolveFormClusters = (doc: Document) => {
+const resolveCluster = (cluster: HTMLElement[]) => (cluster.length === 1 ? handleSingletonCluster(cluster) : cluster.reduce(getCommonAncestor));
+
+/** Tolerate body tag as virtual form element in iframes */
+const isWholePage = (ancestor: HTMLElement) => isTopFrame() && document.body === ancestor;
+
+const isLightElement = (el: HTMLElement) => !isShadowElement(el);
+
+/** Fields in the page & in shadow roots may be close to each other without being related:
+ * if all they share is the page itself, resolve these separately instead of losing both */
+const resolveMixedCluster = (cluster: HTMLElement[]): HTMLElement[] => {
+  const ancestor = resolveCluster(cluster);
+  if (!isWholePage(ancestor)) return [ancestor];
+  return [cluster.filter(isLightElement), cluster.filter(isShadowElement)].filter((els) => els.length > 0).map(resolveCluster);
+};
+
+/** Returns `null` if there are too many elements to cluster */
+const clusterElements = (doc: Document, accept: (el: HTMLElement) => boolean = () => true): HTMLElement[] | null => {
   /* check wether the matched elements belong to a form
    * element, if that is the case we can safely remove
    * them from the matched elements as we've most likely
    * already detected the parent form and won't need to.
    * Also filter out input elements that are not of interest
    * for any of our form detection models */
-  const forms = selectFormCandidates(doc);
-  const clusterable = (els: HTMLElement[]) => els.filter((el) => !forms.some((ex) => ex.contains(el)) && isVisibleField(el));
-  const fields = Array.from(doc.querySelectorAll<HTMLElement>(kFieldSelector));
+  const forms = selectFormCandidates(doc).concat(getOverridableForms());
+  const clusterable = (els: HTMLElement[]) => els.filter((el) => accept(el) && !forms.some((ex) => composedContains(ex, el)) && isVisibleField(el));
+  const fields = composedQueryAll(doc, kFieldSelector);
   const fieldsOfInterest = clusterable(fields.filter((el) => isClassifiable(el) && el.getAttribute("type") !== "hidden"));
   const inputs = fieldsOfInterest.filter((field) => field.matches(inputCandidateSelector));
 
-  if (inputs.length === 0 || inputs.length > CLUSTER_MAX_ELEMENTS) return [];
+  if (inputs.length === 0) return [];
+  if (inputs.length > CLUSTER_MAX_ELEMENTS) return null;
 
   /* Common modal, dialog or overlays containing
    * at least one input field. Will be used to "out-distance"
@@ -102,14 +123,14 @@ export const resolveFormClusters = (doc: Document) => {
    * our `clusterSelector` may have missed these. The idea here is to include
    * in our `groups` list positioned nodes in order to avoid FPs when doing
    * distance checks on stacked elements */
-  const domGroups = Array.from(doc.querySelectorAll<HTMLElement>(kDomClusterSelector)).filter((el) => el !== document.body);
+  const domGroups = composedQueryAll(doc, kDomClusterSelector).filter((el) => el !== document.body);
   const positionedEls = findStackedParents(inputs, 20);
-  const groups = pruneNested(domGroups.filter((el) => !positionedEls.some((stack) => el.contains(stack))).concat(positionedEls));
-  const buttons = clusterable(Array.from(document.querySelectorAll<HTMLElement>(kButtonSubmitSelector)).filter(isBtnCandidate));
-  const iframes = clusterable(Array.from(doc.querySelectorAll("iframe")).filter(isIFrameField));
+  const groups = pruneNested(domGroups.filter((el) => !positionedEls.some((stack) => composedContains(el, stack))).concat(positionedEls));
+  const buttons = clusterable(composedQueryAll(document, kButtonSubmitSelector).filter(isBtnCandidate));
+  const iframes = clusterable(composedQueryAll<HTMLIFrameElement>(doc, "iframe").filter(isIFrameField));
   const candidates = uniqueNodes(fieldsOfInterest, buttons, iframes);
 
-  if (candidates.length > CLUSTER_MAX_ELEMENTS) return [];
+  if (candidates.length > CLUSTER_MAX_ELEMENTS) return null;
 
   /* clustering can be CPU intensive - if we go above `CLUSTER_MAX_ELEMENTS` elements
    * to cluster, early return. Most likely we're not interested in the clustering
@@ -117,10 +138,10 @@ export const resolveFormClusters = (doc: Document) => {
   /* if groups don't match then likely not in the same cluster */
   /* if both elements belong to the same group they must
    * belong to the same cluster */
-  const groupByInput = new WeakMap(candidates.map((el) => [el, groups.find((group) => group.contains(el))]));
+  const groupByInput = new WeakMap(candidates.map((el) => [el, groups.find((group) => composedContains(group, el))]));
 
   const theClusters: HTMLElement[][] = clusters(candidates, 1, (a: HTMLElement, b: HTMLElement) => {
-    if (a.parentElement === b.parentElement) return 0;
+    if (a.parentNode === b.parentNode) return 0;
 
     const groupA = groupByInput.get(a);
     const groupB = groupByInput.get(b);
@@ -136,17 +157,17 @@ export const resolveFormClusters = (doc: Document) => {
    * If a cluster has only one element : we may be dealing with a clustering
    * FN due to our distance heuristics, in this case resolve the node two
    * parents up as a heuristic  */
-  const ancestors = theClusters
-    .map((cluster) => (cluster.length === 1 ? handleSingletonCluster(cluster) : cluster.reduce(getCommonAncestor)))
-    .filter((ancestor) => {
-      /** Tolerate body tag as virtual form element in iframes */
-      if (isTopFrame() && document.body === ancestor) return false;
-      return ancestor.querySelectorAll(inputCandidateSelector).length > 0;
-    });
-
-  const result = pruneNested(ancestors);
-  result.forEach(flagCluster);
+  const ancestors = theClusters.flatMap(resolveMixedCluster).filter((ancestor) => !isWholePage(ancestor) && composedQuery(ancestor, inputCandidateSelector) !== null);
   context.cache = new WeakMap();
+
+  return pruneNested(ancestors);
+};
+
+export const resolveFormClusters = (doc: Document) => {
+  const hasShadowFields = shadowRegistry.fieldRoots.size > 0;
+  /** Too many elements: fields in shadow roots must not prevent detecting the others */
+  const result = clusterElements(doc) ?? (hasShadowFields ? clusterElements(doc, isLightElement) : null) ?? [];
+  result.forEach(flagCluster);
 
   return result;
 };

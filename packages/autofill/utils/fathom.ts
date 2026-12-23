@@ -3,6 +3,7 @@ import { out, rule, score, type } from "@protontech/fathom";
 
 import { FormType } from "@protontech/autofill/types";
 import { flagAsProcessed, getCachedPredictionScore, getParentFormPrediction, isPredictedType, setCachedPredictionScore } from "./flags";
+import { composedContains } from "./shadow/tree";
 
 export const TOLERANCE_LEVEL = 0.5;
 
@@ -57,7 +58,7 @@ export const getParentFormFnode = (fieldFnode: Fnode): Fnode | null => {
   const ruleset = fieldFnode._ruleset;
   const parentForms = ruleset.get(type("form"));
 
-  const form = parentForms.find(({ element }) => element.contains(field));
+  const form = parentForms.find(({ element }) => composedContains(element, field));
   if (form) return form;
 
   const preDetectedForm = getParentFormPrediction(field);

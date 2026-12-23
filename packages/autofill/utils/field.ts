@@ -8,6 +8,7 @@ import { getAllFieldHaystacks } from "./extract";
 import { getParentFormFnode } from "./fathom";
 import { isClassifiable, isHidden, isProcessed } from "./flags";
 import { matchEmail, matchOAuth, matchUsername } from "./re";
+import { composedQueryAll, composedText } from "./shadow/tree";
 import { isVisible, isVisibleField } from "./visible";
 
 export type HTMLFieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -52,7 +53,7 @@ export const isMFACandidate = (el: HTMLFieldElement) => ["text", "number", "tel"
  * should get rid of most icon based buttons */
 export const isBtnCandidate = (btn: HTMLElement) => {
   if (btn.getAttribute("type") === "submit") return true;
-  if (btn.innerText.trim().length <= 1) return false;
+  if (composedText(btn).trim().length <= 1) return false;
 
   const height = btn.offsetHeight;
   const width = btn.offsetWidth;
@@ -70,4 +71,4 @@ export const isProcessableField = (input: HTMLElement) => {
 };
 export const isClassifiableField = (fnode: Fnode) => fnode.element.tagName === "INPUT" && isClassifiable(fnode.element) && getParentFormFnode(fnode) !== null;
 
-export const selectInputCandidates = (target: Document | HTMLElement = document) => Array.from(target.querySelectorAll<HTMLInputElement>(inputCandidateSelector)).filter(isClassifiable);
+export const selectInputCandidates = (target: Document | HTMLElement = document) => composedQueryAll<HTMLInputElement>(target, inputCandidateSelector).filter(isClassifiable);
