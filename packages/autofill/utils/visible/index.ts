@@ -4,10 +4,11 @@ import { utils } from "@protontech/fathom";
 import { MIN_FIELD_HEIGHT, MIN_FIELD_WIDTH } from "@protontech/autofill/constants/heuristics";
 import { inputCandidateSelector } from "@protontech/autofill/constants/selectors";
 import { any } from "@protontech/autofill/utils/combinators";
-import { flagAsHidden } from "@protontech/autofill/utils/flags";
+import { flagAsHidden, isOverride } from "@protontech/autofill/utils/flags";
 import { isIFrameField } from "@protontech/autofill/utils/iframe";
 import { matchHidden } from "@protontech/autofill/utils/re";
 import { isCustomElementWithShadowRoot, isShadowElement } from "@protontech/autofill/utils/shadow-dom";
+import { composedQueryAll } from "@protontech/autofill/utils/shadow/tree";
 import { sanitizeStringWithSpaces } from "@protontech/autofill/utils/text";
 import { type QuickCheckOptions, quickCache, visibilityCache } from "./cache";
 import { clearViewportCache, getViewport } from "./viewport";
@@ -96,17 +97,15 @@ export const isVisibleForm = (form: HTMLElement, options: Partial<Pick<IsVisible
   const visible = (() => {
     if (!isVisible(form, { opacity: true, ...options })) return false;
 
-    /** Custom elements with shadow roots or shadow elements may have input fields
-     * nested in shadow DOM, making input visibility heuristics unreliable.
-     * FIXME: support non-shallow shadow DOM queries to preserve heuristic */
-    if (isCustomElementWithShadowRoot(form) || isShadowElement(form)) return true;
-
     /** Check that at least one input field is visible */
-    const inputs = Array.from(form.querySelectorAll<HTMLInputElement>(inputCandidateSelector)).filter((field) => !field.disabled);
-    const iframes = Array.from(form.querySelectorAll("iframe")).filter(isIFrameField);
+    const inputs = composedQueryAll<HTMLInputElement>(form, inputCandidateSelector).filter((field) => !field.disabled);
+    const iframes = composedQueryAll<HTMLIFrameElement>(form, "iframe").filter(isIFrameField);
     const fields: HTMLElement[] = [...inputs, ...iframes];
 
-    return fields.length > 0 && fields.some((input) => isVisible(input, { opacity: false, ...options }));
+    if (fields.some((input) => isVisible(input, { opacity: false, ...options }))) return true;
+
+    /** Website rules may target custom elements without any input, or hiding the actual ones */
+    return isOverride(form) && (isCustomElementWithShadowRoot(form) || isShadowElement(form));
   })();
 
   if (!visible) flagAsHidden(form);

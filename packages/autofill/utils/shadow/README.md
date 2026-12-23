@@ -45,6 +45,8 @@ There is one registry per frame. The content-script starts and stops it, the det
 - `watcher.ts`: watches the size of elements which may get a root later.
 - `registry.ts`: the list itself. Relies on `scheduler.ts` (when to work), `scanner.ts` (scans elements) and `mutations.ts` (mutations not processed yet).
 - `tree.ts`: `composedQueryAll`, `composedParent`, `flatTreeText`... the native DOM methods, extended to shadow roots.
+- `host-index.ts`: the roots a query must search, grouped by the tree of their host.
+- `clusters.ts`: groups fields into forms when some are in shadow roots and others are not.
 
 ## Known limits
 
@@ -58,4 +60,4 @@ There is one registry per frame. The content-script starts and stops it, the det
 - Reading a DOM property from a content-script is slow, on Firefox above all. An `instanceof` in the scan made it 4x slower. Measure in a real extension, not in a page.
 - `COMMON_TAGS` in `hosts.ts` is sorted by frequency on purpose.
 - Run `pnpm test`: each file has its spec, `clustering.spec.ts` covers `clusters.ts`. `rules/v1/index.spec.ts` checks that a form gets the same predictions with & without shadow roots.
-- `getHostSelector` in `tree.ts` looks more complicated than needed, but tag names alone were measured 60% slower.
+- Keep `getHostSelector` in `host-index.ts`: detection is slower with tag names alone on pages with thousands of `div`. It is 5 times slower if we sort the results instead.

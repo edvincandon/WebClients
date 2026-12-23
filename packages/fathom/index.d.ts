@@ -18,7 +18,7 @@ export class Lhs {}
 
 export class DomQueryLhs {}
 
-export function domQuery(query: () => HTMLElement[]): DomQueryLhs;
+export function domQuery(query: (doc: Document) => HTMLElement[]): DomQueryLhs;
 
 export class OutwardRhs {
   through: (effect: (fnode: Fnode) => unknown) => OutwardRhs;

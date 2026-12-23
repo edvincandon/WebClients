@@ -3,6 +3,7 @@ import { kDomGroupSelector, kHeadingSelector } from "@protontech/autofill/consta
 import { getBaseAttributes, getFieldAttributes, getTextAttributes } from "./attributes";
 import { getLabelFor, getRectMinDistance, matchPreviousNonEmptySibling, walkUpWhile } from "./dom";
 
+import { composedQueryAll, flatTreeText, shadowPiercingContains } from "./shadow/tree";
 import { sanitizeString, sanitizeStringWithSpaces } from "./text";
 
 export const getAutocompletes = (field: HTMLElement | HTMLSelectElement): string[] => (field.getAttribute("autocomplete") ?? "").split(/\s+/);
@@ -21,7 +22,7 @@ export const getPageDescriptionText = (doc: Document): string => {
  * any text based attributes */
 export const getNodeText = (node: HTMLElement): string => {
   const textAttrs = getTextAttributes(node).join("");
-  return sanitizeString(`${node.innerText}${textAttrs}`);
+  return sanitizeString(`${flatTreeText(node)}${textAttrs}`);
 };
 
 export const getNodeAttributes = (node: HTMLElement): string => sanitizeStringWithSpaces(getBaseAttributes(node).join(""));
@@ -31,7 +32,7 @@ export const getAllNodeHaystacks = (node: HTMLElement) => [getNodeText(node), ge
  * them with any fieldset text attributes */
 export const getFormText = (form: HTMLElement): string => {
   const textAttrs = getTextAttributes(form).join("");
-  const fieldsets = Array.from(form.querySelectorAll("fieldset"));
+  const fieldsets = composedQueryAll(form, "fieldset");
   return sanitizeString(`${textAttrs}${fieldsets.reduce((text, fieldset) => text.concat(getTextAttributes(fieldset).join("")), "")}`);
 };
 
@@ -91,8 +92,8 @@ export const getNearestHeadingsText = (el: HTMLElement): string => {
     return true;
   });
 
-  const headings = Array.from(parent.querySelectorAll<HTMLElement>(kHeadingSelector)).filter((heading) => {
-    if (el.contains(heading)) return true;
+  const headings = composedQueryAll(parent, kHeadingSelector).filter((heading) => {
+    if (shadowPiercingContains(el, heading)) return true;
 
     const headingRect = heading.getBoundingClientRect();
     const { dx, dy } = getRectMinDistance(originRect, headingRect);
@@ -102,12 +103,12 @@ export const getNearestHeadingsText = (el: HTMLElement): string => {
   /* As fallback, look for the most plausible text above by considering
    * the previous sibling and the first element in the parent. */
   const textAbove = (() => {
-    if (headings.length > 0) return headings.map((el) => el.innerText).join();
+    if (headings.length > 0) return headings.map(flatTreeText).join();
 
     const prevSibling = matchPreviousNonEmptySibling(el);
-    const parentFirstChild = el.parentElement?.firstElementChild as HTMLElement;
-    const prevSiblingText = (prevSibling as HTMLElement)?.innerText ?? "";
-    const parentFirstChildText = parentFirstChild?.innerText ?? "";
+    const parentFirstChild = (el.parentNode as ParentNode | null)?.firstElementChild as HTMLElement;
+    const prevSiblingText = prevSibling ? flatTreeText(prevSibling as HTMLElement) : "";
+    const parentFirstChildText = parentFirstChild ? flatTreeText(parentFirstChild) : "";
 
     return prevSibling === parentFirstChild ? prevSiblingText : prevSiblingText + parentFirstChildText;
   })();

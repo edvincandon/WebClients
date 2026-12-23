@@ -2,6 +2,7 @@ import { HIDDEN_FIELD_IGNORE_VALUES, MAX_FIELDS_PER_FORM, MAX_HIDDEN_FIELD_VALUE
 import { inputCandidateSelector, kEditorSelector, kFieldSelector, kHiddenUsernameSelector } from "@protontech/autofill/constants/selectors";
 import { getNodeRect } from "./dom";
 import { flagAsIgnored, flagSubtreeAsIgnored, isClassifiable } from "./flags";
+import { composedClosest, composedCount, composedQuery, composedQueryAll } from "./shadow/tree";
 
 const TABLE_MAX_COLS = 3;
 const TABLE_MAX_AREA = 150_000;
@@ -19,19 +20,19 @@ export const isTopFrame = (): boolean => {
   }
 };
 
-const nodeOfInterest = (el: HTMLElement) => isClassifiable(el) && el.querySelector("input") !== null;
+const nodeOfInterest = (el: HTMLElement) => isClassifiable(el) && composedQuery(el, "input") !== null;
 
 export const excludeForms = (doc: Document = document) => {
-  const bodyElCount = document.body.querySelectorAll("*").length;
+  const bodyElCount = composedCount(document.body, "*");
 
-  return doc.querySelectorAll("form").forEach((form) => {
+  return composedQueryAll<HTMLFormElement>(doc, "form").forEach((form) => {
     if (nodeOfInterest(form)) {
       /* for performance reasons, we want to avoid running the classifier
        * on forms that have "too many" input fields. These forms are most
        * likely not of interest (data tables, content editors etc..) */
-      const fieldCount = form.querySelectorAll(kFieldSelector).length;
-      const inputCount = form.querySelectorAll(inputCandidateSelector).length;
-      const iframeCount = form.querySelectorAll("iframe").length;
+      const fieldCount = composedCount(form, kFieldSelector);
+      const inputCount = composedCount(form, inputCandidateSelector);
+      const iframeCount = composedCount(form, "iframe");
       const invalidFieldCount = inputCount + iframeCount === 0 || inputCount > MAX_INPUTS_PER_FORM || fieldCount > MAX_FIELDS_PER_FORM;
 
       /* detect top-level forms wrapping the whole page : as a heuristic,
@@ -39,7 +40,7 @@ export const excludeForms = (doc: Document = document) => {
        * element count. This allows skipping such forms and relying on
        * the clustering phase to detect "sub-forms" */
       const topFrame = isTopFrame();
-      const formElCount = form.querySelectorAll("*").length;
+      const formElCount = composedCount(form, "*");
       const pageFormMatch = topFrame && form.matches("body > form");
       const pageFormSignal = topFrame && invalidFieldCount;
       const pageForm = (pageFormMatch || pageFormSignal) && formElCount / bodyElCount >= PAGE_FORM_RATIO;
@@ -53,7 +54,8 @@ export const excludeForms = (doc: Document = document) => {
        * tables while preserving edge-case login/register forms located
        * in the same table element. This specific rule works in pair with
        * the `excludedClusterableNodes` pre-pass phase */
-      if (form.matches("table form") && form.closest("table")!.querySelectorAll("form").length > 2) return flagAsIgnored(form);
+      const table = composedClosest(form, "table");
+      if (table && composedCount(table, "form") > 2) return flagAsIgnored(form);
     }
   });
 };
@@ -62,9 +64,9 @@ export const excludeClusterableNodes = (doc: Document = document) => {
   /* - If a table has a `<thead>` element then it is likely not of interest: we're most likely dealing with a data table.
    * - Do not exclude tables with nested `<table>` elements : let them be excluded individually
    * - If a table has a row whose cellcount outgrows `TABLE_MAX_COLS` then it is unlikely to contain any inputs of interest */
-  doc.querySelectorAll("table").forEach((table) => {
-    if (nodeOfInterest(table) && !table.querySelector("table") && table.closest("form") === null) {
-      const nestedForms = table.querySelectorAll("form");
+  composedQueryAll<HTMLTableElement>(doc, "table").forEach((table) => {
+    if (nodeOfInterest(table) && !composedQuery(table, "table") && composedClosest(table, "form") === null) {
+      const nestedForms = composedQueryAll(table, "form");
       if (nestedForms.length > 2) return flagSubtreeAsIgnored(table);
 
       if (!nestedForms.length) {
@@ -76,11 +78,11 @@ export const excludeClusterableNodes = (doc: Document = document) => {
   });
 
   /* exclude WYSIWYG-like elements (email composers, document) */
-  doc.querySelectorAll<HTMLElement>(kEditorSelector).forEach(flagSubtreeAsIgnored);
+  composedQueryAll(doc, kEditorSelector).forEach(flagSubtreeAsIgnored);
 };
 
 export const excludeFields = (doc: Document = document) => {
-  doc.querySelectorAll("input").forEach((input) => {
+  composedQueryAll<HTMLInputElement>(doc, "input").forEach((input) => {
     if (!isClassifiable(input)) return;
 
     /* only keep input with a type we're actually interested with :

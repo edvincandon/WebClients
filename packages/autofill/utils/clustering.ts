@@ -5,7 +5,7 @@
  * - adobe.com : input elements wrapped in a <section> tag */
 import { clusters as clustering } from "@protontech/fathom";
 import { inputCandidateSelector, kButtonSelector, kButtonSubmitSelector, kDomClusterSelector, kFieldSelector } from "../constants/selectors";
-import { findStackedParents, getCommonAncestor, getRectMinDistance, pruneNested, uniqueNodes, walkUpWhile } from "./dom";
+import { closestParent, findStackedParents, getCommonAncestor, getRectMinDistance, pruneNested, uniqueNodes, walkUpWhile } from "./dom";
 import { isBtnCandidate } from "./field";
 import { isVisibleField } from "./visible";
 
@@ -13,6 +13,11 @@ import { isTopFrame } from "./exclusion";
 import { flagCluster, isClassifiable } from "./flags";
 import { selectFormCandidates } from "./form";
 import { isIFrameField } from "./iframe";
+import { getOverridableForms } from "./overrides";
+import { isShadowElement } from "./shadow-dom";
+import { isInDocumentTree, resolveCrossTreeClusters } from "./shadow/clusters";
+import { shadowRegistry } from "./shadow/registry";
+import { composedQuery, composedQueryAll, shadowPiercingContains } from "./shadow/tree";
 
 const { clusters } = clustering;
 
@@ -74,24 +79,34 @@ const handleSingletonCluster = (cluster: HTMLElement[]) => {
      * would be "un-selectable" via DOM querying */
     if (parent.tagName === "HTML") return false;
     if (candidate === node) return true;
-    return candidate.querySelectorAll(kButtonSelector).length === 0;
+    return composedQuery(candidate, kButtonSelector) === null;
   });
 };
 
-export const resolveFormClusters = (doc: Document) => {
+/** Element standing for the form of a cluster: the closest one containing all of its fields.
+ * A single field may be a clustering FN due to our distance heuristics: walk up from it instead */
+const getClusterAncestor = (cluster: HTMLElement[]) => (cluster.length === 1 ? handleSingletonCluster(cluster) : cluster.reduce(getCommonAncestor));
+
+/** Tolerate body tag as virtual form element in iframes */
+const isTopFrameBody = (ancestor: HTMLElement) => isTopFrame() && document.body === ancestor;
+
+/** Returns `null` if there are too many elements to cluster */
+const clusterElements = (doc: Document, predicate: (el: HTMLElement) => boolean = () => true): HTMLElement[] | null => {
   /* check wether the matched elements belong to a form
    * element, if that is the case we can safely remove
    * them from the matched elements as we've most likely
    * already detected the parent form and won't need to.
    * Also filter out input elements that are not of interest
-   * for any of our form detection models */
-  const forms = selectFormCandidates(doc);
-  const clusterable = (els: HTMLElement[]) => els.filter((el) => !forms.some((ex) => ex.contains(el)) && isVisibleField(el));
-  const fields = Array.from(doc.querySelectorAll<HTMLElement>(kFieldSelector));
+   * for any of our form detection models. Forms set by website
+   * rules in shadow roots are only known from the overrides */
+  const forms = selectFormCandidates(doc).concat(getOverridableForms());
+  const clusterable = (els: HTMLElement[]) => els.filter((el) => predicate(el) && !forms.some((ex) => shadowPiercingContains(ex, el)) && isVisibleField(el));
+  const fields = composedQueryAll(doc, kFieldSelector);
   const fieldsOfInterest = clusterable(fields.filter((el) => isClassifiable(el) && el.getAttribute("type") !== "hidden"));
   const inputs = fieldsOfInterest.filter((field) => field.matches(inputCandidateSelector));
 
-  if (inputs.length === 0 || inputs.length > CLUSTER_MAX_ELEMENTS) return [];
+  if (inputs.length === 0) return [];
+  if (inputs.length > CLUSTER_MAX_ELEMENTS) return null;
 
   /* Common modal, dialog or overlays containing
    * at least one input field. Will be used to "out-distance"
@@ -102,14 +117,16 @@ export const resolveFormClusters = (doc: Document) => {
    * our `clusterSelector` may have missed these. The idea here is to include
    * in our `groups` list positioned nodes in order to avoid FPs when doing
    * distance checks on stacked elements */
-  const domGroups = Array.from(doc.querySelectorAll<HTMLElement>(kDomClusterSelector)).filter((el) => el !== document.body);
+  const domGroups = composedQueryAll(doc, kDomClusterSelector).filter((el) => el !== document.body);
   const positionedEls = findStackedParents(inputs, 20);
-  const groups = pruneNested(domGroups.filter((el) => !positionedEls.some((stack) => el.contains(stack))).concat(positionedEls));
-  const buttons = clusterable(Array.from(document.querySelectorAll<HTMLElement>(kButtonSubmitSelector)).filter(isBtnCandidate));
-  const iframes = clusterable(Array.from(doc.querySelectorAll("iframe")).filter(isIFrameField));
+  const allGroups = new Set(domGroups.filter((el) => !positionedEls.some((stack) => shadowPiercingContains(el, stack))).concat(positionedEls));
+  /** Outermost ones. Not `pruneNested`: comparing each with all others takes 50ms on a page with 1,500 of them */
+  const groups = Array.from(allGroups).filter((el) => closestParent(el, (parent) => allGroups.has(parent)) === null);
+  const buttons = clusterable(composedQueryAll(document, kButtonSubmitSelector).filter(isBtnCandidate));
+  const iframes = clusterable(composedQueryAll<HTMLIFrameElement>(doc, "iframe").filter(isIFrameField));
   const candidates = uniqueNodes(fieldsOfInterest, buttons, iframes);
 
-  if (candidates.length > CLUSTER_MAX_ELEMENTS) return [];
+  if (candidates.length > CLUSTER_MAX_ELEMENTS) return null;
 
   /* clustering can be CPU intensive - if we go above `CLUSTER_MAX_ELEMENTS` elements
    * to cluster, early return. Most likely we're not interested in the clustering
@@ -117,10 +134,11 @@ export const resolveFormClusters = (doc: Document) => {
   /* if groups don't match then likely not in the same cluster */
   /* if both elements belong to the same group they must
    * belong to the same cluster */
-  const groupByInput = new WeakMap(candidates.map((el) => [el, groups.find((group) => group.contains(el))]));
+  const groupByInput = new WeakMap(candidates.map((el) => [el, groups.find((group) => shadowPiercingContains(group, el))]));
 
-  const theClusters: HTMLElement[][] = clusters(candidates, 1, (a: HTMLElement, b: HTMLElement) => {
-    if (a.parentElement === b.parentElement) return 0;
+  const getDistance = (a: HTMLElement, b: HTMLElement) => {
+    /** Not `parentElement`: `null` for all fields directly under a root, no matter which */
+    if (a.parentNode === b.parentNode) return 0;
 
     const groupA = groupByInput.get(a);
     const groupB = groupByInput.get(b);
@@ -128,25 +146,24 @@ export const resolveFormClusters = (doc: Document) => {
     if (groupA && groupA === groupB) return 0;
 
     return compare(a, b) ? 0 : Number.MAX_SAFE_INTEGER;
-  });
+  };
 
-  /* Resolve the closest and most common ancestor of the cluster's internal,
-   * nodes we'll consider it the "form-like" element for this set of fields.
-   * As we may resolve multiple clusters, prune nested clusters.
-   * If a cluster has only one element : we may be dealing with a clustering
-   * FN due to our distance heuristics, in this case resolve the node two
-   * parents up as a heuristic  */
-  const ancestors = theClusters
-    .map((cluster) => (cluster.length === 1 ? handleSingletonCluster(cluster) : cluster.reduce(getCommonAncestor)))
-    .filter((ancestor) => {
-      /** Tolerate body tag as virtual form element in iframes */
-      if (isTopFrame() && document.body === ancestor) return false;
-      return ancestor.querySelectorAll(inputCandidateSelector).length > 0;
-    });
+  const cluster = (els: HTMLElement[]): HTMLElement[][] => clusters(els, 1, getDistance);
 
-  const result = pruneNested(ancestors);
-  result.forEach(flagCluster);
+  const hasShadowElements = candidates.some(isShadowElement);
+  const resolved = hasShadowElements ? resolveCrossTreeClusters(candidates, { cluster, getClusterAncestor, isTopFrameBody }) : cluster(candidates).map(getClusterAncestor);
+  const ancestors = resolved.filter((ancestor) => !isTopFrameBody(ancestor) && composedQuery(ancestor, inputCandidateSelector) !== null);
   context.cache = new WeakMap();
+
+  /** Several clusters may be resolved: only keep the outermost ones */
+  return pruneNested(ancestors);
+};
+
+export const resolveFormClusters = (doc: Document) => {
+  const hasRoots = shadowRegistry.roots.size > 0;
+  /** Too many elements: the ones in shadow roots must not prevent detecting the others */
+  const result = clusterElements(doc) ?? (hasRoots ? clusterElements(doc, isInDocumentTree) : null) ?? [];
+  result.forEach(flagCluster);
 
   return result;
 };
