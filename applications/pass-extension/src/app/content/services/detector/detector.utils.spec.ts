@@ -127,6 +127,20 @@ describe('`isActiveElement`', () => {
         expect(isActiveElement(nestedInput)).toBe(true);
     });
 
+    test('should detect active element in closed shadow DOM', () => {
+        const host = document.createElement('closed-element');
+        const shadow = host.attachShadow({ mode: 'closed' });
+        shadow.innerHTML = '<input /><input />';
+        document.body.appendChild(host);
+
+        const [first, second] = shadow.querySelectorAll('input');
+        /** Not supported by happy-dom, as opposed to browsers */
+        Object.defineProperty(shadow, 'activeElement', { value: first });
+
+        expect(isActiveElement(first)).toBe(true);
+        expect(isActiveElement(second)).toBe(false);
+    });
+
     test('should return false for undefined target', () => {
         expect(isActiveElement()).toBe(false);
         expect(isActiveElement(undefined)).toBe(false);

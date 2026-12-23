@@ -1,5 +1,5 @@
 import type { MaybeNull } from '@proton/pass/types/utils';
-import { isActiveElement } from '@proton/pass/utils/dom/active-element';
+import { getActiveElement, isActiveElement } from '@proton/pass/utils/dom/active-element';
 import { isHTMLElement } from '@proton/pass/utils/dom/predicates';
 import { asyncLock } from '@proton/pass/utils/fp/promises';
 import { waitUntil } from '@proton/pass/utils/fp/wait-until';
@@ -56,7 +56,7 @@ export const isFocusableElement = (el: MaybeNull<Element>): el is HTMLElement =>
  * non-focusable element that cannot trap focus. This handles cross-browser
  * differences where Safari may not reset to body after blur(). */
 const isFocusReleased = (): boolean => {
-    const active = document.activeElement;
+    const active = getActiveElement();
     return active === document.body || active === document.documentElement || !isFocusableElement(active);
 };
 
@@ -128,7 +128,8 @@ export const createDropdownFocusController = ({
                 break;
         }
 
-        if (document.activeElement && isHTMLElement(document.activeElement)) document.activeElement.blur();
+        const active = getActiveElement();
+        if (active && isHTMLElement(active)) active.blur();
 
         await wait(1); // wait for `activeElement` to settle
         return isFocusReleased();
