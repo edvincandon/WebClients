@@ -30,6 +30,7 @@
         "./models/random_forest": "./models/random_forest/index.ts",
         "./features/v1": "./features/v1/index.ts",
         "./rules/v1": "./rules/v1/index.ts",
+        "./utils/shadow": "./utils/shadow/index.ts",
         "./utils/visible": "./utils/visible/index.ts",
         "./*.json": "./*.json",
         "./*": "./*.ts"
