@@ -3,11 +3,20 @@
     "version": "0.0.44559069",
     "private": true,
     "scripts": {
-        "check:types": "tsc"
+        "check:types": "tsc",
+        "test": "vitest run",
+        "test:ci": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "@protontech/fathom": "workspace:^",
         "@protontech/ml-inference": "0.0.44559069"
+    },
+    "devDependencies": {
+        "@proton/vitest-config": "workspace:^",
+        "happy-dom": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
     },
     "license": "MPL-2.0",
     "author": "Edvin Candon <edvin.candon@proton.ch>",
