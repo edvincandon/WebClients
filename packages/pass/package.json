@@ -513,7 +513,7 @@
         "@proton/types": "workspace:^",
         "@proton/unleash": "workspace:^",
         "@proton/utils": "workspace:^",
-        "@protontech/autofill": "catalog:",
+        "@protontech/autofill": "workspace:^",
         "@protontech/crypto": "catalog:",
         "@protontech/pass-rust-core": "catalog:",
         "@reduxjs/toolkit": "catalog:",

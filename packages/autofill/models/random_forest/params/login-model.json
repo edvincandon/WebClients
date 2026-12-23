@@ -1,0 +1,5327 @@
+{
+  "trees": [
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 0,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.33333334,
+        -0.22986995,
+        0.086785614,
+        0.046514016,
+        0.31299388
+      ],
+      "split_indices": [
+        8,
+        7,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 1,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.22222222,
+        -0.23150969,
+        0.092476666,
+        0.23909499,
+        -0.20604467
+      ],
+      "split_indices": [
+        1,
+        7,
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 2,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.6111111,
+        -0.16276789,
+        0.103121184,
+        0.21759492,
+        -0.21749006
+      ],
+      "split_indices": [
+        8,
+        6,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 3,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.19501545,
+        0.0909361,
+        0.19383141,
+        -0.203515
+      ],
+      "split_indices": [
+        1,
+        7,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 4,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        0.6111111,
+        -0.122408465,
+        0.20799722,
+        0.19484971,
+        -0.18575324
+      ],
+      "split_indices": [
+        8,
+        17,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 5,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.3846154,
+        -0.12621795,
+        0.08826236,
+        0.17644791,
+        -0.30923578
+      ],
+      "split_indices": [
+        8,
+        7,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 6,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        1,
+        -0.13926625,
+        0.23218757,
+        0.16863742,
+        -0.17604901
+      ],
+      "split_indices": [
+        1,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 7,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.33333334,
+        1,
+        -0.1431874,
+        0.0549861,
+        0.15156952,
+        -0.16921347
+      ],
+      "split_indices": [
+        7,
+        4,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 8,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.33333334,
+        1,
+        -0.12879422,
+        0.07384863,
+        0.1650764,
+        -0.099735394
+      ],
+      "split_indices": [
+        8,
+        2,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 9,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.5,
+        0.33333334,
+        -0.14768666,
+        0.07244104,
+        0.16372398,
+        -0.15617734
+      ],
+      "split_indices": [
+        1,
+        18,
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 10,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.33333334,
+        1,
+        -0.12298914,
+        0.051095866,
+        0.15844512,
+        -0.06706381
+      ],
+      "split_indices": [
+        6,
+        2,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 11,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        1,
+        -0.10147959,
+        0.21401086,
+        0.13646343,
+        -0.16219383
+      ],
+      "split_indices": [
+        1,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 12,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.35714287,
+        1,
+        0.172,
+        -0.038399026,
+        0.13327663,
+        -0.05741206,
+        -0.20829299
+      ],
+      "split_indices": [
+        16,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 13,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.6111111,
+        -0.09187798,
+        0.0820784,
+        0.13428745,
+        -0.074235365
+      ],
+      "split_indices": [
+        7,
+        6,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 14,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.35714287,
+        0.019607844,
+        1,
+        -0.04498696,
+        0.090772934,
+        -0.19583824,
+        -0.02876459
+      ],
+      "split_indices": [
+        16,
+        2,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 15,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.53333336,
+        -0.083498724,
+        0.10554996,
+        0.13562608,
+        -0.2099258
+      ],
+      "split_indices": [
+        8,
+        5,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 16,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.040009122,
+        0.11964886,
+        -0.21587537,
+        -0.063169286
+      ],
+      "split_indices": [
+        11,
+        1,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 17,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.10197386,
+        0.11078183,
+        0.12581313,
+        -0.15562478
+      ],
+      "split_indices": [
+        1,
+        18,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 18,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.35714287,
+        1,
+        -0.024794469,
+        -0.18619224,
+        0.0998021,
+        -0.21864003
+      ],
+      "split_indices": [
+        7,
+        16,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 19,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.334,
+        -0.07634997,
+        0.06651996,
+        0.109735094,
+        -0.21749975
+      ],
+      "split_indices": [
+        7,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 20,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.35714287,
+        1,
+        0.172,
+        0.048286024,
+        -0.15062395,
+        -0.046623535,
+        -0.18605152
+      ],
+      "split_indices": [
+        16,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 21,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.35714287,
+        1,
+        1,
+        -0.020860588,
+        0.09241135,
+        -0.18103983,
+        -0.02744971
+      ],
+      "split_indices": [
+        16,
+        1,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 22,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        1,
+        -0.04972401,
+        0.1567746,
+        0.12789571,
+        -0.24922211
+      ],
+      "split_indices": [
+        5,
+        17,
+        13,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 23,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.25,
+        1,
+        -0.08988663,
+        0.042575452,
+        0.12828352,
+        -0.14391331
+      ],
+      "split_indices": [
+        6,
+        2,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 24,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        0.030724734,
+        -0.21608976,
+        -0.21434751,
+        0.027898556
+      ],
+      "split_indices": [
+        10,
+        13,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 25,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        0.0336925,
+        -0.14750592,
+        -0.18680675,
+        -0.026018342
+      ],
+      "split_indices": [
+        11,
+        14,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 26,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.08742555,
+        0.05157695,
+        0.16369809,
+        -0.23271008
+      ],
+      "split_indices": [
+        18,
+        1,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 27,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.16666667,
+        1,
+        1,
+        -0.065559864,
+        0.05109061,
+        0.20939645,
+        -0.10441872
+      ],
+      "split_indices": [
+        17,
+        1,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 28,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.35714287,
+        1,
+        0.03397362,
+        -0.16167258,
+        -0.17914473,
+        0.020515922
+      ],
+      "split_indices": [
+        9,
+        16,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 29,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.3846154,
+        1,
+        0.5714286,
+        0.035348967,
+        -0.20042858,
+        -0.19879392,
+        -0.085968934
+      ],
+      "split_indices": [
+        15,
+        13,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 30,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.125,
+        0.6111111,
+        0.024928814,
+        -0.097754546,
+        0.12036016,
+        -0.11041721
+      ],
+      "split_indices": [
+        8,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 31,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.0063465517,
+        -0.15909962,
+        0.11797351,
+        -0.1739691
+      ],
+      "split_indices": [
+        5,
+        9,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 32,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.34042552,
+        1,
+        1,
+        0.05238874,
+        -0.12529032,
+        -0.11860451,
+        0.03704292
+      ],
+      "split_indices": [
+        3,
+        11,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 33,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.16666667,
+        1,
+        1,
+        -0.044393532,
+        0.07446332,
+        0.21818995,
+        -0.079645716
+      ],
+      "split_indices": [
+        17,
+        8,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 34,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.184,
+        1,
+        1,
+        0.04804701,
+        -0.14281021,
+        -0.035268683,
+        -0.20193613
+      ],
+      "split_indices": [
+        0,
+        14,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 35,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.0041989475,
+        -0.18113229,
+        0.1161343,
+        -0.07280744
+      ],
+      "split_indices": [
+        8,
+        12,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 36,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.25,
+        1,
+        1,
+        -0.10465981,
+        0.055293575,
+        0.062344957,
+        -0.21090254
+      ],
+      "split_indices": [
+        2,
+        1,
+        13,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 37,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.4,
+        -0.17087007,
+        -0.010889455,
+        0.12127752
+      ],
+      "split_indices": [
+        11,
+        4,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 38,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.3846154,
+        1,
+        0.33333334,
+        0.030284837,
+        -0.19277522,
+        -0.18549964,
+        -0.04543037
+      ],
+      "split_indices": [
+        15,
+        13,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 39,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.06953984,
+        0.062411204,
+        0.011936878,
+        0.1487885
+      ],
+      "split_indices": [
+        7,
+        18,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 40,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.07061041,
+        0.048020445,
+        0.1323248,
+        -0.1966982
+      ],
+      "split_indices": [
+        18,
+        1,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 41,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.023283472,
+        0.090005994,
+        -0.17280051,
+        0.047980346
+      ],
+      "split_indices": [
+        9,
+        1,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 42,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.334,
+        0.16666667,
+        0.16666667,
+        -0.0027733638,
+        0.14997828,
+        -0.20989329,
+        -0.10051386
+      ],
+      "split_indices": [
+        0,
+        17,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 43,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.082,
+        0.01903416,
+        -0.19674873,
+        0.12377754,
+        -0.19310147
+      ],
+      "split_indices": [
+        10,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 44,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.019607844,
+        -0.043514434,
+        0.058606584,
+        -0.028371058,
+        0.141873
+      ],
+      "split_indices": [
+        5,
+        6,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 45,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.45454547,
+        1,
+        -0.16317259,
+        0.02848776,
+        -0.17623773
+      ],
+      "split_indices": [
+        16,
+        13,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 46,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.33333334,
+        0.020159557,
+        -0.15498862,
+        -0.19671445,
+        0.08126777
+      ],
+      "split_indices": [
+        14,
+        11,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 47,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.09090909,
+        -0.046502203,
+        0.06321819,
+        -0.027930077,
+        0.13057388
+      ],
+      "split_indices": [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 48,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.323,
+        1,
+        1,
+        -0.021095816,
+        0.058412388,
+        -0.20817901,
+        -0.0804241
+      ],
+      "split_indices": [
+        0,
+        7,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 49,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.3846154,
+        1,
+        0.64705884,
+        -0.017583942,
+        0.06580699,
+        -0.1821583,
+        -0.04310855
+      ],
+      "split_indices": [
+        15,
+        1,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 50,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.16666667,
+        1,
+        0.041666668,
+        0.0018015743,
+        -0.1270092,
+        0.1880757,
+        -0.10275359
+      ],
+      "split_indices": [
+        17,
+        14,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 51,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.1,
+        0.233,
+        0.012960788,
+        -0.12074079,
+        0.1044048,
+        -0.062391624
+      ],
+      "split_indices": [
+        6,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 52,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        -0.0030513094,
+        0.10277234,
+        -0.15516676,
+        0.051853344
+      ],
+      "split_indices": [
+        9,
+        1,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 53,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        1,
+        -0.031467523,
+        0.1498177,
+        -0.0044242563,
+        0.1447741
+      ],
+      "split_indices": [
+        18,
+        17,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 54,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        0.025943588,
+        -0.13566567,
+        -0.16942656,
+        0.03672051
+      ],
+      "split_indices": [
+        9,
+        14,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 55,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.075,
+        0.0016730389,
+        -0.1794511,
+        0.24750413,
+        0.042485915
+      ],
+      "split_indices": [
+        8,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 56,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.6111111,
+        1,
+        0.6666667,
+        0.025192818,
+        -0.13521434,
+        -0.1842724,
+        0.04258449
+      ],
+      "split_indices": [
+        3,
+        11,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 57,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        -0.19034517,
+        0.012470557,
+        -0.13954401
+      ],
+      "split_indices": [
+        13,
+        11,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 58,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.8666667,
+        1,
+        0.15384616,
+        -0.07226738,
+        0.038442984,
+        -0.076014124,
+        0.092578195
+      ],
+      "split_indices": [
+        18,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 59,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.323,
+        1,
+        -0.20328054,
+        0.011323553,
+        -0.11155332
+      ],
+      "split_indices": [
+        0,
+        10,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 60,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.34042552,
+        1,
+        1,
+        0.028723067,
+        -0.18085147,
+        -0.09335797,
+        0.032765474
+      ],
+      "split_indices": [
+        3,
+        13,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 61,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.334,
+        0.16666667,
+        -0.17323753,
+        -0.00013279336,
+        0.11772164
+      ],
+      "split_indices": [
+        0,
+        17,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 62,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        1,
+        0.003868933,
+        -0.1540001,
+        0.11637115,
+        -0.037776686
+      ],
+      "split_indices": [
+        8,
+        12,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 63,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        -0.17780338,
+        -0.0055589965,
+        0.07470014
+      ],
+      "split_indices": [
+        13,
+        5,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 64,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.13333334,
+        -0.1654189,
+        -0.021435149,
+        0.0672156
+      ],
+      "split_indices": [
+        10,
+        4,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 65,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.13333334,
+        0.022727273,
+        1,
+        0.0016310785,
+        -0.17807475,
+        0.07017133,
+        -0.13917005
+      ],
+      "split_indices": [
+        4,
+        15,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 66,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.16666667,
+        0.6666667,
+        -0.032442562,
+        0.11063678,
+        0.010532556,
+        0.15683618
+      ],
+      "split_indices": [
+        7,
+        17,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 67,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.14285715,
+        0.6,
+        -0.012033277,
+        0.07103275,
+        -0.037156668,
+        -0.19575861
+      ],
+      "split_indices": [
+        11,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 68,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.6111111,
+        0.2345679,
+        0.6666667,
+        0.04307738,
+        -0.047216706,
+        -0.17428026,
+        0.030518198
+      ],
+      "split_indices": [
+        3,
+        15,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 69,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.5116279,
+        0.1,
+        0.0012625284,
+        -0.17804588,
+        -0.045900382,
+        0.075371966
+      ],
+      "split_indices": [
+        18,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 70,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.125,
+        -0.046103746,
+        0.03632396,
+        0.0019228626,
+        0.11347636
+      ],
+      "split_indices": [
+        7,
+        5,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 71,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.125,
+        1,
+        0.02367309,
+        -0.081401445,
+        0.10296943,
+        -0.068683915
+      ],
+      "split_indices": [
+        6,
+        0,
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 72,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.075,
+        -0.00026048333,
+        -0.15101795,
+        0.2238453,
+        0.023978908
+      ],
+      "split_indices": [
+        8,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 73,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        -0.16156058,
+        -0.012153428,
+        0.064382955
+      ],
+      "split_indices": [
+        13,
+        8,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 74,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.4,
+        0.33333334,
+        1,
+        -0.046346482,
+        0.044722263,
+        0.09895645,
+        -0.15770933
+      ],
+      "split_indices": [
+        4,
+        18,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 75,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.174,
+        0.024115432,
+        -0.118003674,
+        -0.18122636,
+        0
+      ],
+      "split_indices": [
+        11,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 76,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.06428572,
+        -0.048945025,
+        0.05038306,
+        0.10810332,
+        -0.030053167
+      ],
+      "split_indices": [
+        7,
+        5,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 77,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.2,
+        0.04761905,
+        0.010469017,
+        -0.066783264,
+        -0.06742352,
+        0.11733266
+      ],
+      "split_indices": [
+        8,
+        3,
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 78,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.33333334,
+        1,
+        0.124,
+        -0.04523841,
+        0.032336302,
+        0.19001232,
+        0.046435624
+      ],
+      "split_indices": [
+        17,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 79,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        -0.2015794,
+        0.027518306,
+        -0.08381599
+      ],
+      "split_indices": [
+        13,
+        9,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 80,
+      "left_children": [
+        1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.372,
+        0.303,
+        -0.15180685,
+        0.0035948958,
+        0.17684533
+      ],
+      "split_indices": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 81,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        1,
+        0.023255814,
+        0.02542491,
+        -0.11038246,
+        -0.06786017,
+        -0.17010884
+      ],
+      "split_indices": [
+        10,
+        11,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 82,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.14285715,
+        0.14285715,
+        1,
+        -0.07905643,
+        0.02554846,
+        0.07014132,
+        -0.115798846
+      ],
+      "split_indices": [
+        4,
+        2,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 83,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.4,
+        1,
+        -0.007216814,
+        0.09316073,
+        -0.16130693,
+        0.06540607
+      ],
+      "split_indices": [
+        9,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 84,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.152,
+        1,
+        1,
+        0.026426189,
+        -0.11958093,
+        -0.026105428,
+        -0.1943704
+      ],
+      "split_indices": [
+        0,
+        14,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 85,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        0.06428572,
+        0.019607844,
+        0.14285715,
+        -0.04636222,
+        0.0626361,
+        -0.17482543,
+        -0.001753443
+      ],
+      "split_indices": [
+        15,
+        2,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "categories_nodes": [],
+      "categories_segments": [],
+      "categories_sizes": [],
+      "categories": [],
+      "default_left": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 86,
+      "left_children": [
+        1,
+        3,
+        5,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "right_children": [
+        2,
+        4,
+        6,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "split_conditions": [
+        1,
+        0.4,
+        0.6,
+        -0.0041063847,
+        0.08135216,
+        -0.015745956,
+        -0.18558262
+      ],
+      "split_indices": [
+        11,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "split_type": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "feature_names": [
+    "login--formComplexityScaled",
+    "login--onePassword",
+    "login--emailRatio",
+    "login--usernameRatio",
+    "login--passwordRatio",
+    "login--pageLogin",
+    "login--formAttrsLogin",
+    "login--headingsLogin",
+    "login--submitLogin",
+    "login--pageRegister",
+    "login--formAttrsRegister",
+    "login--pwNewRegister",
+    "login--submitRegister",
+    "login--formAttrsRecovery",
+    "login--inputsMFA",
+    "login--visibleRatio,visibleFieldsCountScaled",
+    "login--identifierRatio,visibleIdentifiersCountScaled",
+    "login--identifierRatio,hiddenPasswordsCountScaled",
+    "login--identifierRatio,multistepForm"
+  ],
+  "feature_types": [
+    "float",
+    "int",
+    "float",
+    "float",
+    "float",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "int",
+    "float",
+    "float",
+    "float",
+    "float"
+  ],
+  "tree_info": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "num_class": 0,
+  "objective": "binary:logistic",
+  "intercept": [
+    0
+  ]
+}
