@@ -1,4 +1,6 @@
 import {
+    composedParent,
+    composedQueryAll,
     getCCFieldType,
     getIdentityFieldType,
     isIFrameField,
@@ -103,8 +105,7 @@ export const createFormHandles = (options: DetectedForm): FormHandle => {
                 field ??
                 formHandle.getFields(({ element }) => {
                     if (element.type === 'hidden') return false;
-                    if (!document.body.contains(element)) return false;
-                    return true;
+                    return element.isConnected;
                 })[0]?.element ??
                 form;
 
@@ -112,7 +113,7 @@ export const createFormHandles = (options: DetectedForm): FormHandle => {
         },
 
         get busy() {
-            const btns = Array.from(form.querySelectorAll<HTMLElement>(kButtonSelector));
+            const btns = composedQueryAll(form, kButtonSelector);
             const busyFields = formHandle.getFields(({ element }) => isElementBusy(element));
             return isElementBusy(form) || btns.some(isElementBusy) || busyFields.length > 0 || isParentBusy(form);
         },
@@ -276,7 +277,7 @@ export const createFormHandles = (options: DetectedForm): FormHandle => {
         }),
 
         hasFrameFields: () => {
-            for (const iframe of form.querySelectorAll('iframe')) {
+            for (const iframe of composedQueryAll<HTMLIFrameElement>(form, 'iframe')) {
                 if (isIFrameField(iframe)) return true;
             }
 
@@ -290,9 +291,9 @@ export const createFormHandles = (options: DetectedForm): FormHandle => {
         getClusterables: () => {
             const clusterables: ClusterFrameFormItem[] = [];
 
-            /** `querySelectorAll` returns elements in document order, preserving the
+            /** `composedQueryAll` returns elements in document order, preserving the
              * structural layout needed for cross-frame form reconstruction */
-            for (const candidate of form.querySelectorAll('input, select, iframe')) {
+            for (const candidate of composedQueryAll(form, 'input, select, iframe')) {
                 const field = formHandle.fields.get(candidate as FieldElement);
                 if (field && isCCField(field)) {
                     const { fieldId, fieldType, fieldSubType } = field;
@@ -323,7 +324,7 @@ export const createFormHandles = (options: DetectedForm): FormHandle => {
      * on the full DOM as this may lead to too many detection triggers */
     const onFormResize = debounce(
         withContext((ctx) => {
-            const formParent = options.form.parentElement;
+            const formParent = composedParent(options.form);
             const triggerDetection = formParent === null || hasProcessableFields(formParent);
             if (triggerDetection) void ctx?.service.formManager.detect({ reason: 'NewFormFieldsOnResize' });
         }),

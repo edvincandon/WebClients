@@ -27,6 +27,10 @@ export type AutofillOptions = {
     maskedInput?: boolean;
 };
 
+/** As native events: these go through shadow roots, on which web components rely
+ * to listen from outside of the field. Not the case of `change` events. */
+const EVENT_INIT: EventInit = { bubbles: true, composed: true };
+
 type EventDispatcher = (events: Event[]) => Promise<void>;
 
 /** Dispatch events asynchronously in sequence to handle timing-sensitive websites.
@@ -75,9 +79,9 @@ const keyboardFill = async (
     input.value = data;
 
     await dispatch([
-        new KeyboardEvent('keydown', { bubbles: true }),
-        new KeyboardEvent('keypress', { bubbles: true }),
-        new KeyboardEvent('keyup', { bubbles: true }),
+        new KeyboardEvent('keydown', EVENT_INIT),
+        new KeyboardEvent('keypress', EVENT_INIT),
+        new KeyboardEvent('keyup', EVENT_INIT),
     ]);
 
     /** Let any deferred handlers from keyboard events complete before continuing.
@@ -87,7 +91,7 @@ const keyboardFill = async (
 
     if (input.value !== data) input.value = data;
 
-    await dispatch([new Event('input', { bubbles: true }), new Event('change', { bubbles: true })]);
+    await dispatch([new Event('input', EVENT_INIT), new Event('change', { bubbles: true })]);
 };
 
 const pasteFill = async (data: string, dispatch: EventDispatcher) => {
@@ -96,7 +100,7 @@ const pasteFill = async (data: string, dispatch: EventDispatcher) => {
 
     await dispatch([
         new ClipboardEvent('paste', {
-            bubbles: true,
+            ...EVENT_INIT,
             cancelable: true,
             clipboardData,
         }),

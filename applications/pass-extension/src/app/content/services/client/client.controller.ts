@@ -1,3 +1,5 @@
+import { composedContains } from '@protontech/autofill';
+
 /* eslint-disable lodash/import-scope */
 /** Content script lifecycle orchestrator that manages client instances based on frame visibility.
  * Creates clients when frames become visible and destroys them when hidden to optimize resource
@@ -75,7 +77,7 @@ const onFrameQuery: FrameMessageHandler<WorkerMessageType.FRAME_QUERY> = withCon
             switch (payload.type) {
                 case 'form':
                     const forms = ctx?.service.formManager.getForms();
-                    const form = forms?.find((form) => form.element.contains(target));
+                    const form = forms?.find((form) => composedContains(form.element, target));
                     sendResponse({ ok: true, type: 'form', formId: form?.formId ?? null });
                     break;
 
