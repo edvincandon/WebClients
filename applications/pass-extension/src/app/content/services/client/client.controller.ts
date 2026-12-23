@@ -5,6 +5,7 @@
  * Sub-frames may defer client initialization until the page observer detects activity, avoiding
  * unnecessary resource allocation in irrelevant frames. Main frames start immediately when visible.
  * Includes activity probing for service worker connection health on long-running tabs. */
+import { shadowPiercingContains } from '@protontech/autofill';
 import type { DebouncedFunc } from 'lodash';
 import debounce from 'lodash/debounce';
 
@@ -75,7 +76,7 @@ const onFrameQuery: FrameMessageHandler<WorkerMessageType.FRAME_QUERY> = withCon
             switch (payload.type) {
                 case 'form':
                     const forms = ctx?.service.formManager.getForms();
-                    const form = forms?.find((form) => form.element.contains(target));
+                    const form = forms?.find((form) => shadowPiercingContains(form.element, target));
                     sendResponse({ ok: true, type: 'form', formId: form?.formId ?? null });
                     break;
 
