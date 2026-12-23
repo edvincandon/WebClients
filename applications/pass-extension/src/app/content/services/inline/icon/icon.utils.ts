@@ -1,4 +1,4 @@
-import { composedParent, isShadowRoot, shadowPiercingContains } from '@protontech/autofill';
+import { composedParent, getShadowRoot, isShadowRoot, shadowPiercingContains } from '@protontech/autofill';
 
 import type { MaybeNull } from '@proton/pass/types/utils';
 import {
@@ -228,10 +228,29 @@ export const hasIconInjectionStylesChanged = (a?: MaybeNull<IconStyles>, b?: May
     return false;
 };
 
+/** Components may only render children assigned to one of their slots: inject next to the
+ * slot instead. Do not share it: some only expect their input there, and remove it.
+ * `assignedSlot` is always `null` in closed roots. */
+export const getNamedSlot = (el: Element): MaybeNull<Element> => {
+    const root = el.slot && el.parentElement && getShadowRoot(el.parentElement);
+    const slot = root ? root.querySelector(`slot[name="${CSS.escape(el.slot)}"]`) : null;
+    return slot && (getNamedSlot(slot) ?? slot); /** May be slotted as well, in an inner component */
+};
+
+/** A component with no default slot does not render what we append to it */
+export const lacksDefaultSlot = (el: HTMLElement): boolean => {
+    const root = getShadowRoot(el);
+    return root !== null && !root.querySelector('slot:not([name]), slot[name=""]');
+};
+
 /** Resolves the optimal anchor element for injecting the control
- * element when no anchor is available. Implements smart positioning
+ * element when it cannot go in the anchor: there is none, or it
+ * would not render the control. Implements smart positioning
  * logic to avoid breaking CSS selectors and layout patterns. */
 export const resolveInjectionAnchor = (input: HTMLInputElement): Element => {
+    const slot = getNamedSlot(input);
+    if (slot) return slot;
+
     /** Inject right after the input to avoid breaking `:first-child` selectors
      * and `label + input` patterns. If next sibling is a <label>, inject after
      * it to preserve `input + label` (floating labels). Injecting adjacent to

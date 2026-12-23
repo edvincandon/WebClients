@@ -20,6 +20,7 @@
 	/* stylelint-disable-next-line */
 	float: left !important;
 	animation: none !important;
+	mask: none !important; /* components may fade out their slotted content */
 
 	/* if parent display: flex */
 	flex: 0 0 0;

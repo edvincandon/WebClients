@@ -1,10 +1,36 @@
 import type { MaybeNull } from '@proton/pass/types/utils';
 
-import { computeIconShift, isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
+import {
+    computeIconShift,
+    isInvisible,
+    lacksDefaultSlot,
+    resolveInjectionAnchor,
+    shouldCreateContainingBlock,
+} from './icon.utils';
 
 describe('resolveInjectionAnchor', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
+    });
+
+    test('should return the slot of inputs assigned to a named one', () => {
+        document.body.innerHTML = '<x-login><input slot="user" /><input /></x-login>';
+        const root = document.querySelector('x-login')!.attachShadow({ mode: 'open' });
+        root.innerHTML = '<slot></slot><slot name="user"></slot>';
+
+        const [slotted, input] = document.querySelectorAll('input');
+        expect(resolveInjectionAnchor(slotted)).toBe(root.querySelector('[name="user"]'));
+        expect(resolveInjectionAnchor(input)).toBe(input);
+    });
+
+    test('should follow slots forwarded to an inner component', () => {
+        document.body.innerHTML = '<x-login><input slot="user" /></x-login>';
+        const outer = document.querySelector('x-login')!.attachShadow({ mode: 'open' });
+        outer.innerHTML = '<x-box><slot name="user" slot="control"></slot></x-box>';
+        const inner = outer.querySelector('x-box')!.attachShadow({ mode: 'open' });
+        inner.innerHTML = '<slot name="control"></slot>';
+
+        expect(resolveInjectionAnchor(document.querySelector('input')!)).toBe(inner.querySelector('slot'));
     });
 
     test('should return input when no next sibling or sibling is not a label', () => {
@@ -26,6 +52,19 @@ describe('resolveInjectionAnchor', () => {
         document.body.appendChild(label);
 
         expect(resolveInjectionAnchor(input)).toBe(label);
+    });
+});
+
+describe('lacksDefaultSlot', () => {
+    test.each([
+        ['a plain element', null, false],
+        ['a component without slots', '<input />', true],
+        ['a component with named slots only', '<slot name="input"></slot>', true],
+        ['a component with a default slot', '<slot name="input"></slot><slot></slot>', false],
+    ])('should handle %s', (_, content, expected) => {
+        const el = document.createElement('div');
+        if (content) el.attachShadow({ mode: 'open' }).innerHTML = content;
+        expect(lacksDefaultSlot(el)).toBe(expected);
     });
 });
 
