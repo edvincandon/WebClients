@@ -68,6 +68,10 @@ import { onContextReady, withContext } from '../context/inject';
 import { createBasicAuthController } from '../listeners/auth-required';
 import { resolveCCFormFields } from './autofill.cc';
 
+/** TMP: some rules force the detection of forms in shadow roots (reddit.com). Turned
+ * off to see what the detectors find on their own. Also drops the exclusion rules. */
+const WEBSITE_RULES_ENABLED: boolean = false;
+
 type AutofillServiceState = {
     modelArtifacts: ModelArtifactCache;
     modelRegistry: MaybeNull<ModelRegistry>;
@@ -499,7 +503,8 @@ export const createAutoFillService = () => {
     );
 
     WorkerMessageBroker.registerMessage(WorkerMessageType.WEBSITE_RULES_REQUEST, (_, sender) => ({
-        rules: state.rules && sender.url ? matchRules(state.rules, new URL(sender.url)) : null,
+        rules:
+            WEBSITE_RULES_ENABLED && state.rules && sender.url ? matchRules(state.rules, new URL(sender.url)) : null,
     }));
 
     /** Responds from cache only — never waits on an in-flight fetch, so a page opened before a fetch resolves gets `null`. */
