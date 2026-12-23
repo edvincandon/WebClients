@@ -1,3 +1,4 @@
+import { composedParent } from '@protontech/autofill';
 import debounce from 'lodash/debounce';
 
 import { clientDisabled, clientLocked } from '@proton/pass/lib/client';
@@ -85,7 +86,9 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     const siblingInput = isInputElement(nextSibling) && nextSibling.type !== 'hidden';
 
     const noAnchor = anchor.element === input || anchor.element === input.parentElement;
-    const container = noAnchor ? input.parentElement! : anchor.element;
+    const container = noAnchor ? composedParent(input)! : anchor.element;
+    /** Injecting in the host of a shadow root would not be rendered */
+    const target = noAnchor ? input.parentNode! : anchor.element;
     const checkParentFrame = !mainFrame && formHandle.fields.size === 1;
 
     if (shouldCreateContainingBlock(container, form, formHandle.scrollParent(field.element))) {
@@ -96,7 +99,7 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
 
     const injectAfter = noAnchor && !siblingInput;
     if (injectAfter) resolveInjectionAnchor(input).after(control);
-    else container.appendChild(control);
+    else target.appendChild(control);
 
     const state: IconState = {
         abortCtrl: null,
@@ -303,7 +306,7 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     /** DOM mutations may affect field layout (error messages, tooltips, icons).
      * Revalidate anchor element positioning with reflow=true to ensure
      * icon remains correctly positioned relative to potentially changed boundaries. */
-    listeners.addObserver(container, reflow(debouncedReposition), { childList: true, subtree: true });
+    listeners.addObserver(target, reflow(debouncedReposition), { childList: true, subtree: true });
     listeners.addObserver(input, debouncedReposition, FIELD_ATTRS_FILTER);
     listeners.addResizeObserver(field.getFormHandle().element, debouncedReposition, { passive: true });
 

@@ -1,3 +1,5 @@
+import { composedParent, isShadowRoot, shadowPiercingContains } from '@protontech/autofill';
+
 import type { MaybeNull } from '@proton/pass/types/utils';
 import {
     createStyleParser,
@@ -9,7 +11,7 @@ import { createCustomElement, createElement } from '@proton/pass/utils/dom/creat
 import { isContainingBlock } from '@proton/pass/utils/dom/position';
 import { isHTMLElement, isInputElement } from '@proton/pass/utils/dom/predicates';
 import { repaint } from '@proton/pass/utils/dom/repaint';
-import { getNthParent } from '@proton/pass/utils/dom/tree';
+import { getParent } from '@proton/pass/utils/dom/tree';
 
 import type { Coords } from '../../../../../types/inline';
 import { ICON_MAX_HEIGHT, ICON_MIN_HEIGHT, ICON_PADDING, OVERRIDE_STYLES_ATTR } from '../../../constants.static';
@@ -78,6 +80,37 @@ export const isInvisible = (el: HTMLElement) => {
     return false;
 };
 
+/** Elements at a given point, from the top one down to the parent of the target. Browsers do
+ * not agree on what `ShadowRoot.elementsFromPoint` returns outside of the root: only rely on
+ * it for its own elements, then look for the ones which may be over the host. */
+const getOverlays = (target: Element, x: number, y: number): Element[] => {
+    const root = target.getRootNode() as Document | ShadowRoot;
+    const els = root.elementsFromPoint(x, y);
+    const end = els.indexOf(composedParent(target)!);
+    const overlays = (end === -1 ? els : els.slice(0, end)).filter((el) => el !== target);
+    return isShadowRoot(root) ? overlays.concat(getOverlays(root.host, x, y)) : overlays;
+};
+
+const MAX_OVERLAY_SCOPE_SIZE = 100;
+
+/** Where to look for elements which may be over the anchor. Stay in its own tree: going
+ * through slots would leave it, eg: `<x-field><input slot="input" /></x-field>` */
+const getOverlayScopes = (anchor: HTMLElement): ParentNode[] => {
+    if (!isInputElement(anchor)) return [anchor];
+
+    const parent = anchor.parentElement?.parentElement;
+    if (parent) return [parent];
+
+    /** The input is directly in its root, or one level down: elements around the host can cover it
+     * too. Skip them if there are many, as each reposition reads all their styles. */
+    const root = anchor.getRootNode();
+    if (!isShadowRoot(root)) return [];
+    const hostParent = root.host.parentNode;
+    return hostParent && hostParent.querySelectorAll('*').length <= MAX_OVERLAY_SCOPE_SIZE
+        ? [root, hostParent]
+        : [root];
+};
+
 /** Calculates the maximum horizontal shift required for injected elements.
  * Determines the optimal positioning to avoid overlap with existing elements */
 export const computeIconShift = (
@@ -108,8 +141,8 @@ export const computeIconShift = (
         /** Prepass: `document.elementsFromPoint` will exclude elements that are
          * set to `pointer-events: none`. These may be part of the shift we want
          * to resolve. Set them to `auto` temporarily and restore */
-        getNthParent(anchor, isInputElement(anchor) ? 2 : 0)
-            .querySelectorAll('*')
+        getOverlayScopes(anchor)
+            .flatMap((scope) => Array.from(scope.querySelectorAll('*')))
             .forEach((el) => {
                 if (isHTMLElement(el)) {
                     if (window.getComputedStyle(el).pointerEvents === 'none') {
@@ -119,12 +152,6 @@ export const computeIconShift = (
                     }
                 }
             });
-
-        /** Ideally we could also recursively get all shadowRoot elements at point if
-         * `https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/elementsFromPoint`
-         * becomes standard. Right now, some browsers return only the shadow root elements
-         * present at that location. Other browsers include elements outside of the shadow DOM,
-         * from the shadow DOM element in the topmost layer to the document root node. */
 
         /** We check for elements at the left and right edges of the icon on the same
          * y-axis, accounting for the icon's radius from its center point. This horizontal
@@ -139,8 +166,8 @@ export const computeIconShift = (
          * |____________|
          */
         const offsetX = options.radius / 2;
-        const overlaysLeft = document.elementsFromPoint(x - offsetX, y);
-        const overlaysRight = document.elementsFromPoint(x + offsetX, y);
+        const overlaysLeft = getOverlays(anchor, x - offsetX, y);
+        const overlaysRight = getOverlays(anchor, x + offsetX, y);
         const overlays = overlaysLeft.length > overlaysRight.length ? overlaysLeft : overlaysRight;
         let maxDx: number = 0;
 
@@ -149,11 +176,9 @@ export const computeIconShift = (
         for (const el of overlays) {
             if (skip.has(el)) continue;
             if (el.classList.contains('protonpass-debug')) continue;
-            if (el === anchor) continue; /** overlays might be "behind" the anchor */
-            if (el === anchor.parentElement) break; /* Stop at target element */
             if (!isHTMLElement(el)) continue; /* Skip non-HTMLElements */
             if (el.tagName.startsWith('PROTONPASS')) continue; /* Skip injected pass elements */
-            if (container && !container.contains(el)) continue; /* Skip elements outside parent element (form) */
+            if (container && !shadowPiercingContains(container, el)) continue; /* Skip elements outside container */
             if (el.matches('svg *')) continue; /* Skip SVG subtrees */
 
             /** Skip hidden or empty transparent placeholder elements. If we match
@@ -406,7 +431,7 @@ export const shouldCreateContainingBlock = (
         if (isContainingBlock(current)) return false;
 
         /** Stop at form/scrollParent boundaries */
-        const parent = current.parentElement;
+        const parent = getParent(current);
         if (!parent || parent === form || parent === scrollParent) return true;
 
         current = parent;
