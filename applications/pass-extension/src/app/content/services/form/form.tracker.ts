@@ -1,4 +1,4 @@
-import { isBtnCandidate, kButtonSubmitSelector } from '@protontech/autofill';
+import { composedQueryAll, isBtnCandidate, kButtonSubmitSelector } from '@protontech/autofill';
 import { FieldType } from '@protontech/autofill/types';
 
 import type { MaybeNull } from '@proton/pass/types/utils';
@@ -249,7 +249,7 @@ export const createFormTracker = (form: FormHandle): FormTracker => {
 
         ctx?.channel.register(WorkerMessageType.FORM_STATUS, onFormStatusChange);
 
-        Array.from(form.element.querySelectorAll<HTMLButtonElement>(kButtonSubmitSelector))
+        composedQueryAll<HTMLButtonElement>(form.element, kButtonSubmitSelector)
             .filter(isBtnCandidate)
             .forEach((btn) => listeners.addListener(btn, 'click', onFormSubmit));
     });
@@ -284,7 +284,7 @@ export const createFormTracker = (form: FormHandle): FormTracker => {
              * an inferred submission, we need to ensure it wasn't discarded due to a
              * form being removed from the DOM prematurely - this can happen when
              * misdetecting a `cancel` button click as a submit event.*/
-            const domAttached = document.contains(formEl) && fields.some(({ element }) => document.contains(element));
+            const domAttached = formEl.isConnected && fields.some(({ element }) => element.isConnected);
             const invalidSubmit = !state.submittedAt || Date.now() - state.submittedAt < SUBMIT_DETACH_TIMEOUT;
             const invalidate = !domAttached && invalidSubmit;
 

@@ -118,6 +118,16 @@ describe('Autofill utils', () => {
         });
     });
 
+    describe('Shadow roots', () => {
+        /** Components can listen from outside of their root. Native `change` events do not cross it */
+        test('should dispatch events which cross shadow roots, except `change`', async () => {
+            await fill(createAutofill(input), 'test');
+            const composed = dispatchEvent.mock.calls.filter(([event]) => event.composed).map(([event]) => event.type);
+            expect(composed).toEqual(expect.arrayContaining(['keydown', 'keypress', 'keyup', 'input']));
+            expect(composed).not.toContain('change');
+        });
+    });
+
     describe('Error handling', () => {
         test('should never throw errors due to async sequence handling', async () => {
             dispatchEvent.mockImplementation(() => {
