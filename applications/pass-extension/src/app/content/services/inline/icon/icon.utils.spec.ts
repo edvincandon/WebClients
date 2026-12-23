@@ -1,6 +1,15 @@
+import { shadowRegistry } from '@protontech/autofill';
+
 import type { MaybeNull } from '@proton/pass/types/utils';
 
-import { computeIconShift, isInvisible, resolveInjectionAnchor, shouldCreateContainingBlock } from './icon.utils';
+import {
+    computeIconShift,
+    injectControl,
+    isInvisible,
+    lacksDefaultSlot,
+    resolveInjectionAnchor,
+    shouldCreateContainingBlock,
+} from './icon.utils';
 
 describe('resolveInjectionAnchor', () => {
     beforeEach(() => {
@@ -26,6 +35,33 @@ describe('resolveInjectionAnchor', () => {
         document.body.appendChild(label);
 
         expect(resolveInjectionAnchor(input)).toBe(label);
+    });
+});
+
+describe('injectControl', () => {
+    test('should inject next to slots forwarded to an inner component', () => {
+        document.body.innerHTML = '<x-login><input slot="user" /></x-login>';
+        const outer = document.querySelector('x-login')!.attachShadow({ mode: 'open' });
+        outer.innerHTML = '<x-box><slot name="user" slot="control"></slot></x-box>';
+        const inner = outer.querySelector('x-box')!.attachShadow({ mode: 'open' });
+        inner.innerHTML = '<slot name="control"></slot>';
+
+        const control = document.createElement('i');
+        injectControl({ control, input: document.querySelector('input')!, box: null });
+        expect(inner.querySelector('slot')!.nextElementSibling).toBe(control);
+    });
+});
+
+describe('lacksDefaultSlot', () => {
+    test.each([
+        ['a plain element', null, false],
+        ['a component without slots', '<input />', true],
+        ['a component with named slots only', '<slot name="input"></slot>', true],
+        ['a component with a default slot', '<slot name="input"></slot><slot></slot>', false],
+    ])('should handle %s', (_, content, expected) => {
+        const el = document.createElement('div');
+        if (content) el.attachShadow({ mode: 'open' }).innerHTML = content;
+        expect(lacksDefaultSlot(el)).toBe(expected);
     });
 });
 
@@ -157,7 +193,11 @@ describe('computeIconShift', () => {
     const options = { x: 280, y: 10, radius: 10, maxShift: 150 };
     const { elementsFromPoint } = document;
 
-    beforeEach(() => (document.body.innerHTML = ''));
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        vi.spyOn(shadowRegistry, 'roots', 'get').mockReturnValue(new Set([{} as ShadowRoot]));
+    });
+
     afterEach(() => {
         document.elementsFromPoint = elementsFromPoint;
         vi.restoreAllMocks();
@@ -194,6 +234,61 @@ describe('computeIconShift', () => {
         expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
     });
 
+    test.each([
+        ['the input', 'input'],
+        ['the component', 'x-field'],
+    ])('should avoid buttons which a component renders over its slot, with %s as anchor', (_, selector) => {
+        document.body.innerHTML = '<x-field><input /></x-field>';
+        const host = document.querySelector('x-field')!;
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = '<slot></slot><button>clear</button>';
+
+        const button = root.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        /** Some browsers also return elements from outside of the root */
+        root.elementsFromPoint = () => [button, host, document.body];
+        document.elementsFromPoint = () => [host, document.body];
+
+        const anchor = document.querySelector<HTMLElement>(selector)!;
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
+    test('should avoid buttons around the slot of a component', () => {
+        document.body.innerHTML = '<x-field><x-input></x-input></x-field>';
+        const field = document.querySelector('x-field')!.attachShadow({ mode: 'open' });
+        field.innerHTML = '<div><slot></slot><button>clear</button></div>';
+        const anchor = document.querySelector<HTMLElement>('x-input')!;
+        const root = anchor.attachShadow({ mode: 'open' });
+        root.innerHTML = '<input />';
+
+        const button = field.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        field.elementsFromPoint = () => [button, field.querySelector('div')!];
+        root.elementsFromPoint = () => [root.querySelector('input')!];
+        document.elementsFromPoint = () => [document.body];
+
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
+    test('should avoid buttons of a component which gets the slot of another one', () => {
+        document.body.innerHTML = '<x-outer><input /></x-outer>';
+        const outer = document.querySelector('x-outer')!.attachShadow({ mode: 'open' });
+        outer.innerHTML = '<x-inner><slot></slot></x-inner>';
+        const inner = outer.querySelector('x-inner')!.attachShadow({ mode: 'open' });
+        inner.innerHTML = '<div><slot></slot><button>reveal</button></div><i>behind</i>';
+
+        const button = inner.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        const behind = inner.querySelector('i')!;
+        behind.getBoundingClientRect = rect(200, 100);
+        inner.elementsFromPoint = () => [button, inner.querySelector('div')!, behind];
+        outer.elementsFromPoint = () => [outer.querySelector('x-inner')!];
+        document.elementsFromPoint = () => [document.body];
+
+        const anchor = document.querySelector('input')!;
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
     test('should reveal elements ignoring the pointer around the host of the input', () => {
         document.body.innerHTML = '<div><x-input></x-input><i style="pointer-events: none"></i></div><p></p>';
         const root = document.querySelector('x-input')!.attachShadow({ mode: 'open' });
@@ -222,6 +317,7 @@ describe('computeIconShift', () => {
         const anchor = document.querySelector('input')!;
         /** Not supported by happy-dom */
         Object.defineProperty(anchor, 'assignedSlot', { value: root.querySelector('slot') });
+        root.elementsFromPoint = () => [];
         document.elementsFromPoint = () => [];
         computeIconShift({ ...options, anchor });
 

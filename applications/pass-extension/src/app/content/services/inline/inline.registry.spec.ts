@@ -20,4 +20,10 @@ describe('getClosestFocusTrap', () => {
         expect(getClosestFocusTrap(field.querySelector('input'))).toBe(trap());
         expect(getClosestFocusTrap(root.querySelector('input'))).toBe(null);
     });
+
+    test('should not return a host with only named slots', () => {
+        document.body.innerHTML = '<x-dialog data-focus-trap><input slot="content" /></x-dialog>';
+        trap()!.attachShadow({ mode: 'open' }).innerHTML = '<slot name="content"></slot>';
+        expect(getClosestFocusTrap(document.querySelector('input'))).toBe(null);
+    });
 });

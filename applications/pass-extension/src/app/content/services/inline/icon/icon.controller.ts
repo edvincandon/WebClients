@@ -33,7 +33,7 @@ import {
     computeIconInjectionStyles,
     createIcon,
     hasIconInjectionStylesChanged,
-    resolveInjectionAnchor,
+    injectControl,
     shouldCreateContainingBlock,
 } from './icon.utils';
 
@@ -78,18 +78,9 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     const listeners = createListenerStore();
     const { icon, control } = createIcon({ zIndex, tag });
 
-    /** Some websites use `Element.nextSibling` to traverse between form inputs (eg:
-     * OTP entry groups). If we inject our control element directly after the input,
-     * it becomes the `nextSibling` and the site may attempt to call input methods on
-     * it, causing errors. Detect this case to avoid injecting after the input. */
-    const nextSibling = input.nextElementSibling;
-    const siblingInput = isInputElement(nextSibling) && nextSibling.type !== 'hidden';
-
-    const noAnchor = anchor.element === input || anchor.element === input.parentElement;
-    const container = noAnchor ? composedParent(input)! : anchor.element;
-    /** The shadow root itself when the input is directly in it, not the host: a host only
-     * renders its children through a slot, the icon could be invisible there. */
-    const target = noAnchor ? input.parentNode! : anchor.element;
+    const { element } = anchor;
+    const box = element === input || element === input.parentElement ? null : element;
+    const container = box ?? composedParent(input)!;
     const checkParentFrame = !mainFrame && formHandle.fields.size === 1;
 
     if (shouldCreateContainingBlock(container, form, formHandle.scrollParent(field.element))) {
@@ -98,9 +89,7 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
         container.style.position = 'relative';
     }
 
-    const injectAfter = noAnchor && !siblingInput;
-    if (injectAfter) resolveInjectionAnchor(input).after(control);
-    else target.appendChild(control);
+    injectControl({ control, input, box });
 
     const state: IconState = {
         abortCtrl: null,
@@ -307,7 +296,12 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     /** DOM mutations may affect field layout (error messages, tooltips, icons).
      * Revalidate anchor element positioning with reflow=true to ensure
      * icon remains correctly positioned relative to potentially changed boundaries. */
-    listeners.addObserver(target, reflow(debouncedReposition), { childList: true, subtree: true });
+    const controlParent = control.parentNode!;
+    /** The control may not be in the same tree as the input, eg: next to a slot. Both can change */
+    const observed = controlParent.contains(input) ? [controlParent] : [controlParent, input.parentNode!];
+    observed.forEach((node) =>
+        listeners.addObserver(node, reflow(debouncedReposition), { childList: true, subtree: true })
+    );
     listeners.addObserver(input, debouncedReposition, FIELD_ATTRS_FILTER);
     listeners.addResizeObserver(field.getFormHandle().element, debouncedReposition, { passive: true });
 
