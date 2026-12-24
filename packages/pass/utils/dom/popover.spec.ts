@@ -1,11 +1,25 @@
+import { shadowRegistry } from '@protontech/autofill/utils/shadow';
+
 import { wait } from '@proton/shared/lib/helpers/promise';
 
-import { TopLayerManager, safeMatch, safeQuery } from './popover';
+import { TopLayerManager, getActiveModal, safeMatch, safeQuery } from './popover';
 
 describe('TopLayerManager', () => {
+    /** Neither selector is supported by the test environment */
+    const setOpen = (el: HTMLElement, open: boolean) =>
+        vi
+            .spyOn(el, 'matches')
+            .mockImplementation((s: string) => open && el.isConnected && (s === ':popover-open' || s === ':modal'));
+
+    const createToggle = ({ trusted }: { trusted: boolean }) =>
+        Object.defineProperty(new Event('toggle'), 'isTrusted', { value: trusted });
+
+    const mockOpenElements = (tree: Document | ShadowRoot, els: HTMLElement[]) =>
+        vi.spyOn(tree, 'querySelectorAll').mockReturnValue(els as unknown as NodeListOf<Element>);
+
     const toggleEl = async (el: HTMLElement, open: boolean) => {
-        vi.spyOn(el, 'matches').mockImplementation((s: string) => open && (s === ':popover-open' || s === ':modal'));
-        el.dispatchEvent(new Event('toggle'));
+        setOpen(el, open);
+        el.dispatchEvent(createToggle({ trusted: true }));
         await wait(0);
     };
 
@@ -76,8 +90,7 @@ describe('TopLayerManager', () => {
     test('rejects a guard no longer in the top-layer even if still tracked', async () => {
         const guard = createPopoverEl();
         await toggleEl(guard, true);
-        vi.spyOn(guard, 'matches').mockReturnValue(false);
-        expect(TopLayerManager.elements).toContain(guard);
+        setOpen(guard, false);
         expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
     });
 
@@ -98,6 +111,102 @@ describe('TopLayerManager', () => {
         /** 4. Past poison window → trusted again */
         time = 1151;
         expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    test('rejects right after an overlay above the guard is hidden or removed', async () => {
+        const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+        const overlays = [createPopoverEl(), createPopoverEl()];
+        for (const overlay of overlays) await toggleEl(overlay, true);
+
+        now.mockReturnValue(2000);
+        await toggleEl(overlays[0], false);
+        overlays[1].remove();
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+        now.mockReturnValue(3000);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    test('accepts long after an overlay above the guard was removed', async () => {
+        const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+        const overlay = createPopoverEl();
+        await toggleEl(overlay, true);
+        overlay.remove();
+        await wait(0);
+        now.mockReturnValue(2000);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    /** Fullscreen, or modals opened while disconnected */
+    test('accepts when above a modal we got no `toggle` event for', async () => {
+        const modal = document.body.appendChild(document.createElement('dialog'));
+        setOpen(modal, true);
+        mockOpenElements(document, [modal]);
+        const guard = createPopoverEl();
+        TopLayerManager.arm(guard);
+        await toggleEl(guard, true);
+        expect(TopLayerManager.elements).toEqual([modal, guard]);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    test('rejects an overlay we got no `toggle` event for', async () => {
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+        const overlay = createPopoverEl();
+        setOpen(overlay, true);
+        mockOpenElements(document, [guard, overlay]);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+    });
+
+    test('ignores events dispatched by the page', async () => {
+        const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+        await toggleEl(createPopoverEl(), true);
+        guard.dispatchEvent(createToggle({ trusted: false }));
+        now.mockReturnValue(2000);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+    });
+
+    test('accepts when a popover opened before the guard is hidden', async () => {
+        const other = createPopoverEl();
+        await toggleEl(other, true);
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+        await toggleEl(other, false);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    test('rejects when a popover opened before the guard is hidden & shown again', async () => {
+        const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+        const overlay = createPopoverEl();
+        await toggleEl(overlay, true);
+        const guard = createPopoverEl();
+        await toggleEl(guard, true);
+        TopLayerManager.arm(guard);
+
+        /** In one go: there is a single event */
+        await toggleEl(overlay, true);
+        now.mockReturnValue(2000);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+    });
+
+    test('rejects right after an overlay is hidden, even if the page stops the `toggle` event of the guard', async () => {
+        const guard = createPopoverEl();
+        setOpen(guard, true);
+        TopLayerManager.arm(guard);
+        const overlay = createPopoverEl();
+        await toggleEl(overlay, true);
+        await toggleEl(overlay, false);
+        expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
     });
 
     test("guard's own toggle does not poison", async () => {
@@ -135,6 +244,105 @@ describe('TopLayerManager', () => {
         await toggleEl(overlay, true);
         await toggleEl(overlay, false);
         expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+    });
+
+    describe('Shadow roots', () => {
+        const roots = new Set<ShadowRoot>();
+        const subscribers = new Set<(root: ShadowRoot) => void>();
+
+        const createShadowPopoverEl = (open = false) => {
+            const host = document.body.appendChild(document.createElement('x-overlay'));
+            const root = host.attachShadow({ mode: 'closed' });
+            root.innerHTML = '<div popover="manual"></div>';
+            const el = root.querySelector('div')!;
+
+            if (open) {
+                setOpen(el, true);
+                mockOpenElements(root, [el]);
+            }
+
+            roots.add(root);
+            subscribers.forEach((notify) => notify(root));
+            return el;
+        };
+
+        const openGuard = async (guard = createPopoverEl()) => {
+            TopLayerManager.arm(guard);
+            await toggleEl(guard, true);
+            return guard;
+        };
+
+        beforeEach(() => {
+            roots.clear();
+            vi.spyOn(shadowRegistry, 'roots', 'get').mockReturnValue(roots);
+            vi.spyOn(shadowRegistry, 'subscribe').mockImplementation((fn) => {
+                subscribers.add(fn);
+                return () => subscribers.delete(fn);
+            });
+        });
+
+        /** We cannot tell which one was opened first: refuse once, the dropdown closes after any click */
+        test('accepts again once reopened, after finding a popover late', async () => {
+            const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+            const guard = await openGuard();
+            createShadowPopoverEl(true);
+            now.mockReturnValue(2000);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+
+            await toggleEl(guard, false);
+            TopLayerManager.disarm();
+            await openGuard(guard);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+        });
+
+        test('rejects while covered from a root, and right after', async () => {
+            const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+            const overlay = createShadowPopoverEl();
+            const guard = await openGuard();
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+
+            await toggleEl(overlay, true);
+            now.mockReturnValue(2000);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+            await toggleEl(overlay, false);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+            now.mockReturnValue(3000);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+        });
+
+        test('accepts when opened after everything else, including from a root', async () => {
+            const other = createShadowPopoverEl(true);
+            const guard = await openGuard(createShadowPopoverEl());
+            expect(TopLayerManager.elements).toEqual([other, guard]);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+        });
+
+        test('rejects when covered from a new root, unless nothing is open in there', async () => {
+            const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+            const guard = await openGuard();
+            createShadowPopoverEl();
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(true);
+
+            const overlay = createShadowPopoverEl(true);
+            now.mockReturnValue(2000);
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+
+            (overlay.getRootNode() as ShadowRoot).host.remove();
+            expect(TopLayerManager.ensureTopLevel(guard)).toBe(false);
+        });
+
+        test('stops observing roots once closed or disconnected', async () => {
+            const overlay = createShadowPopoverEl();
+            for (const stop of [TopLayerManager.disarm, TopLayerManager.disconnect]) {
+                await openGuard();
+                expect(subscribers.size).toBe(1);
+                stop();
+                expect(subscribers.size).toBe(0);
+                await toggleEl(overlay, true);
+                expect(TopLayerManager.elements).not.toContain(overlay);
+                setOpen(overlay, false);
+            }
+        });
     });
 });
 
@@ -193,5 +401,25 @@ describe('`safeQuery`', () => {
 
         const result = safeQuery('.test-item');
         expect(result).toEqual([]);
+    });
+});
+
+describe('getActiveModal', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test('should ignore elements in fullscreen', () => {
+        const video = document.createElement('video');
+        const dialog = document.createElement('dialog');
+        [video, dialog].forEach((el) =>
+            vi
+                .spyOn(el, 'matches')
+                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
+        );
+
+        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
+        elements.mockReturnValue([dialog, video]);
+        expect(getActiveModal()).toBe(dialog);
+        elements.mockReturnValue([video]);
+        expect(getActiveModal()).toBe(null);
     });
 });
