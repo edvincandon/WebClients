@@ -44,6 +44,7 @@ type ShadowTracker = {
 };
 
 type ShadowTrackerOptions = {
+  onRootAdded: (root: ShadowRoot) => void;
   onUpdate: () => void;
   onFieldsChange: () => void;
 };
@@ -57,7 +58,7 @@ type ShadowTrackerState = {
   pruneTimer: ReturnType<typeof setTimeout> | null;
 };
 
-const createShadowTracker = ({ onUpdate, onFieldsChange }: ShadowTrackerOptions): ShadowTracker => {
+const createShadowTracker = ({ onRootAdded, onUpdate, onFieldsChange }: ShadowTrackerOptions): ShadowTracker => {
   const roots = new Set<ShadowRoot>();
   const fieldRoots = new Set<ShadowRoot>();
   const state: ShadowTrackerState = { dirty: new Set(), resized: new Set(), stale: new Set(), pruneTimer: null };
@@ -85,6 +86,7 @@ const createShadowTracker = ({ onUpdate, onFieldsChange }: ShadowTrackerOptions)
     /** When the pointer or the focus moves within a root, the event does not leave it */
     INTERACTION_EVENTS.forEach((type) => root.addEventListener(type, onInteraction, LISTENER_OPTIONS));
     scanner.add(root);
+    onRootAdded(root);
   };
 
   const removeRoot = (root: ShadowRoot) => {
@@ -259,19 +261,23 @@ export type ShadowRegistry = {
    * its content changed. Always asynchronous, also for the ones found on start. */
   start: (onFieldsChange: () => void) => void;
   stop: () => void;
+  /** `onRootAdded` is called with every root found from now on. Returns the unsubscribe function */
+  subscribe: (onRootAdded: (root: ShadowRoot) => void) => () => void;
 };
 
 type ShadowRegistryState = {
   tracker: ShadowTracker | null;
   version: number;
+  subscribers: Set<(root: ShadowRoot) => void>;
 };
 
 const NO_ROOTS: ReadonlySet<ShadowRoot> = new Set();
 
 /** Inert until started */
 const createShadowRegistry = (): ShadowRegistry => {
-  const state: ShadowRegistryState = { tracker: null, version: 0 };
+  const state: ShadowRegistryState = { tracker: null, version: 0, subscribers: new Set() };
   const onUpdate = () => state.version++;
+  const onRootAdded = (root: ShadowRoot) => state.subscribers.forEach((notify) => notify(root));
 
   const stop = () => {
     state.tracker?.destroy();
@@ -291,9 +297,13 @@ const createShadowRegistry = (): ShadowRegistry => {
     },
     start: (onFieldsChange) => {
       stop();
-      state.tracker = createShadowTracker({ onUpdate, onFieldsChange });
+      state.tracker = createShadowTracker({ onRootAdded, onUpdate, onFieldsChange });
     },
     stop,
+    subscribe: (subscriber) => {
+      state.subscribers.add(subscriber);
+      return () => state.subscribers.delete(subscriber);
+    },
   };
 };
 
