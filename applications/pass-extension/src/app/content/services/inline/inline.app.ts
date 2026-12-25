@@ -6,7 +6,7 @@ import type { Dimensions, Rect } from '@proton/pass/types/utils/dom';
 import { animatePositionChange } from '@proton/pass/utils/dom/animation';
 import { pixelEncoder } from '@proton/pass/utils/dom/computed-styles';
 import { createElement } from '@proton/pass/utils/dom/create-element';
-import { TopLayerManager } from '@proton/pass/utils/dom/popover';
+import { TopLayerManager, createOcclusionDetector } from '@proton/pass/utils/dom/popover';
 import { repaint } from '@proton/pass/utils/dom/repaint';
 import { asyncLock } from '@proton/pass/utils/fp/promises';
 import { safeAsyncCall, safeCall } from '@proton/pass/utils/fp/safe-call';
@@ -36,6 +36,7 @@ import type {
 } from './inline.messages';
 import { InlinePortMessageType, isInlineMessage } from './inline.messages';
 import type { PopoverController } from './inline.popover';
+import { IFRAME_SHADOW } from './inline.popover';
 
 type CreateInlineAppOptions<A> = {
     /** Entering animation on visibility toggles */
@@ -152,6 +153,12 @@ export const createInlineApp = <T extends InlineRequest>({
     });
 
     iframe.style.setProperty(`--frame-animation`, animation);
+    iframe.style.setProperty(`--frame-shadow`, IFRAME_SHADOW);
+
+    const occlusion = createOcclusionDetector(iframe, () => popover.isBehindSiblingApp(iframe));
+
+    /** Protects user actions from clickjacking */
+    const isTrustedAction = () => TopLayerManager.ensureTopLevel(popover.root.customElement) && occlusion.isUncovered();
 
     const cancel = withContext<() => boolean>((ctx) => !ctx || ctx.getState().stale);
     const ensureLoaded = asyncLock(() => waitUntil({ check: () => state.loaded, cancel }, 50));
@@ -211,9 +218,7 @@ export const createInlineApp = <T extends InlineRequest>({
 
         const safeHandler = (message: Maybe<InlineMessageWithSender>) => {
             if (message?.type === type && message.sender === id) {
-                /** If the message handler is a result of an iframe user-action,
-                 * validate the action against potential click-jacking attacks */
-                const trusted = !options?.userAction || TopLayerManager.ensureTopLevel(popover.root.customElement);
+                const trusted = !options?.userAction || isTrustedAction();
                 if (trusted) handler(message as BoundMessageType);
                 else logger.warn(`[IFrame::${id}] Untrusted user action`);
             }
@@ -252,6 +257,7 @@ export const createInlineApp = <T extends InlineRequest>({
         pubsub.publish({ type: 'close', state, request: state.request, options }); /* ⚠️ call before resetting state */
 
         iframe.classList.remove('visible');
+        occlusion.disconnect();
         repaint(iframe);
 
         state.visible = false;
@@ -283,6 +289,7 @@ export const createInlineApp = <T extends InlineRequest>({
             repaint(iframe);
 
             setIframeDimensions(dimensions(state));
+            occlusion.observe();
             pubsub.publish({ type: 'open', state });
         } catch (error) {
             pubsub.publish({ type: 'error', error });

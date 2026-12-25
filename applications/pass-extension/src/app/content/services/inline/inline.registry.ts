@@ -48,11 +48,16 @@ export interface InlineRegistry {
     setTheme: (theme?: PassThemeOption) => void;
 }
 
+/** A page can set a `transform` on every element. Chrome would then report our iframes as covered,
+ * and we would refuse all clicks: see `createOcclusionDetector`. Not on Safari, which has no such
+ * reports: `repaint` needs to change the `transform` of our root there. */
+const RESET_TRANSFORM = BUILD_TARGET === 'safari' ? '' : ':host { transform: none !important; }';
+
 const createIframeRoot = (rootTag: string, target?: HTMLElement) =>
     createCustomElement<ProtonPassRoot>({
         type: rootTag,
         parent: target ?? document.body,
-        styles: ProtonPassRootStyles,
+        styles: ProtonPassRootStyles + RESET_TRANSFORM,
     });
 
 /** Children of a host are only rendered if it has a slot for them: ours needs the default one.
