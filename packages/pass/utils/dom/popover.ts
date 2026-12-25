@@ -1,6 +1,7 @@
 import { isShadowRoot, shadowRegistry } from '@protontech/autofill/utils/shadow';
 
 import lastItem from '@proton/utils/lastItem';
+import noop from '@proton/utils/noop';
 
 import type { MaybeNull } from '../../types/utils';
 import { eq } from '../fp/predicates';
@@ -22,6 +23,12 @@ export const safeQuery = (selector: string, scope: ParentNode = document): HTMLE
  * an attacker rapidly cycles an overlay in/out of the top-layer to create brief
  * windows where `ensureTopLevel` would otherwise pass (e.g. via a 1ms setInterval). */
 const POISON_WINDOW_MS = 150;
+
+/** Duration (ms) to keep an element considered covered after the last report of the browser.
+ * Longer than `POISON_WINDOW_MS`: the browser only checks every 100ms, and does not report
+ * a blinking overlay each time. A longer duration would refuse valid clicks on a toast, once
+ * the page has closed a dialog. */
+const OCCLUSION_WINDOW_MS = 1_000;
 
 const MIN_VISIBLE_OPACITY = 0.9;
 
@@ -203,6 +210,81 @@ export const TopLayerManager = (() => {
         },
     };
 })();
+
+/** Not in the DOM types yet */
+type VisibilityOptions = { trackVisibility: boolean; delay: number };
+type VisibilityEntry = IntersectionObserverEntry & { isVisible?: boolean };
+
+/** Chrome only: the property does not exist elsewhere */
+const OCCLUSION_SUPPORTED =
+    typeof IntersectionObserverEntry !== 'undefined' && 'isVisible' in IntersectionObserverEntry.prototype;
+
+type OcclusionDetectorState = {
+    /** `unknown` until the browser reports the element as visible: about 100ms after it opens.
+     * `expected` when only one of our own elements was over it. */
+    status: 'unknown' | 'visible' | 'covered' | 'expected';
+    /** Timestamp (via `performance.now`) of the last report of `element` as covered */
+    coveredAt: number;
+};
+
+export interface OcclusionDetector {
+    /** Call as soon as the element opens */
+    observe: () => void;
+    /** Forgets everything about the element */
+    disconnect: () => void;
+    /** Whether the browser confirmed that nothing is over the element. Always `true` if it cannot tell */
+    isUncovered: () => boolean;
+}
+
+/** Asks the browser if something is painted over an element. `TopLayerManager` needs `toggle`
+ * events to know the order of popovers. Pages can stop these events, or open a popover from a
+ * shadow root which we do not know. Use both: the browser can miss an overlay which blinks at
+ * the same rate as its checks. `isExpected` tells if one of our own elements is over it.
+ *
+ * The element and its parents must not have any `opacity`, `filter`, etc. not even in an animation:
+ * the browser never reports these as visible.
+ * https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-trackvisibility */
+export const createOcclusionDetector = (element: HTMLElement, isExpected = () => false): OcclusionDetector => {
+    if (!OCCLUSION_SUPPORTED) return { observe: noop, disconnect: noop, isUncovered: () => true };
+
+    const state: OcclusionDetectorState = { status: 'unknown', coveredAt: -Infinity };
+
+    const getStatus = ({ isIntersecting, isVisible }: VisibilityEntry): OcclusionDetectorState['status'] => {
+        if (!isIntersecting) return 'unknown'; /** Out of the viewport */
+        if (isVisible) return 'visible';
+        return isExpected() ? 'expected' : 'covered';
+    };
+
+    /** Several at once if the page was blocking the main thread */
+    const processReports = (entries: VisibilityEntry[]) =>
+        entries.forEach((entry) => {
+            const status = getStatus(entry);
+            if (status === 'covered' || state.status === 'covered') state.coveredAt = performance.now();
+            state.status = status;
+        });
+
+    /** 100ms is the shortest delay allowed when tracking visibility */
+    const options: IntersectionObserverInit & VisibilityOptions = { trackVisibility: true, delay: 100 };
+    const observer = new IntersectionObserver(processReports, options);
+
+    return {
+        observe: () => observer.observe(element),
+        disconnect: () => {
+            observer.disconnect();
+            state.status = 'unknown';
+            state.coveredAt = -Infinity;
+        },
+        isUncovered: () => {
+            processReports(observer.takeRecords()); /** Delivered late when the page is busy */
+            if (state.status === 'unknown' || state.status === 'covered') return false;
+            /** Our own element is gone, but something else may be there as well: the
+             * browser only reports changes, wait for it to be visible again */
+            if (state.status === 'expected' && !isExpected()) return false;
+            /** Pages can hide their overlay between the `mousedown` and the `click` */
+            return performance.now() - state.coveredAt >= OCCLUSION_WINDOW_MS;
+        },
+    };
+};
 
 export const showPopover = safeCall((target: HTMLElement) => target.showPopover());
 export const hidePopover = safeCall((target: HTMLElement) => target.hidePopover());

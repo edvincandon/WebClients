@@ -2,6 +2,7 @@ import { shadowRegistry } from '@protontech/autofill/utils/shadow';
 
 import { wait } from '@proton/shared/lib/helpers/promise';
 
+import type * as Popover from './popover';
 import { TopLayerManager, getActiveModal, safeMatch, safeQuery } from './popover';
 
 describe('TopLayerManager', () => {
@@ -386,6 +387,160 @@ describe('TopLayerManager', () => {
     });
 });
 
+describe('getActiveModal', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test('should ignore elements in fullscreen', () => {
+        const video = document.createElement('video');
+        const dialog = document.createElement('dialog');
+        [video, dialog].forEach((el) =>
+            vi
+                .spyOn(el, 'matches')
+                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
+        );
+
+        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
+        elements.mockReturnValue([dialog, video]);
+        expect(getActiveModal()).toBe(dialog);
+        elements.mockReturnValue([video]);
+        expect(getActiveModal()).toBe(null);
+    });
+});
+
+describe('createOcclusionDetector', () => {
+    type Report = { isIntersecting: boolean; isVisible?: boolean };
+
+    const VISIBLE: Report = { isIntersecting: true, isVisible: true };
+    const COVERED: Report = { isIntersecting: true, isVisible: false };
+
+    const HIDDEN: Report = { isIntersecting: false, isVisible: false };
+
+    let report: (...entries: Report[]) => void;
+    const takeRecords = vi.fn((): Report[] => []);
+
+    let createOcclusionDetector: typeof Popover.createOcclusionDetector;
+
+    const createDetector = (isExpected?: () => boolean) => {
+        const detector = createOcclusionDetector(document.createElement('iframe'), isExpected);
+        detector.observe();
+        return detector;
+    };
+
+    /** Browser support is resolved on load */
+    const load = async (supported: boolean) => {
+        vi.stubGlobal('IntersectionObserverEntry', { prototype: supported ? { isVisible: false } : {} });
+        vi.resetModules();
+        ({ createOcclusionDetector } = await import('./popover'));
+    };
+
+    const setTime = (time: number) => vi.spyOn(performance, 'now').mockReturnValue(time);
+
+    beforeEach(async () => {
+        await load(true);
+        setTime(1000);
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(callback: (entries: Report[]) => void) {
+                    report = (...entries) => callback(entries);
+                }
+                observe = vi.fn();
+                disconnect = vi.fn();
+                takeRecords = takeRecords;
+            }
+        );
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    test('is not trusted until the browser reports it as visible', () => {
+        const detector = createDetector();
+        expect(detector.isUncovered()).toBe(false);
+        report(HIDDEN); /** The toast slides in from outside of the viewport */
+        expect(detector.isUncovered()).toBe(false);
+        report(VISIBLE);
+        expect(detector.isUncovered()).toBe(true);
+    });
+
+    test('is uncovered when only one of our own elements is over it', () => {
+        const own = vi.fn(() => true);
+        const detector = createDetector(own);
+        report(COVERED);
+        expect(detector.isUncovered()).toBe(true);
+
+        /** Our own element closes: no delay once reported */
+        own.mockReturnValue(false);
+        report(VISIBLE);
+        expect(detector.isUncovered()).toBe(true);
+    });
+
+    /** Nothing changes for the browser: there is no other report */
+    test('is covered if an overlay is still there without our own element', () => {
+        const own = vi.fn(() => true);
+        const detector = createDetector(own);
+        report(COVERED);
+        own.mockReturnValue(false);
+        expect(detector.isUncovered()).toBe(false);
+    });
+
+    test('is covered if an overlay was there before our own element', () => {
+        const own = vi.fn(() => false);
+        const detector = createDetector(own);
+        report(COVERED);
+        own.mockReturnValue(true);
+        setTime(5000);
+        expect(detector.isUncovered()).toBe(false);
+    });
+
+    test('is covered while the overlay is there, and for 1s after', () => {
+        const detector = createDetector();
+        report(COVERED);
+        setTime(5000);
+        expect(detector.isUncovered()).toBe(false);
+
+        report(VISIBLE);
+        setTime(5999);
+        expect(detector.isUncovered()).toBe(false);
+        setTime(6000);
+        expect(detector.isUncovered()).toBe(true);
+    });
+
+    /** The page can block the main thread while it hides its overlay */
+    test('does not miss an overlay when several reports come at once', () => {
+        const detector = createDetector();
+        report(COVERED, VISIBLE);
+        expect(detector.isUncovered()).toBe(false);
+        setTime(2000);
+        expect(detector.isUncovered()).toBe(true);
+    });
+
+    test('uses reports which are not delivered yet', () => {
+        const detector = createDetector();
+        report(VISIBLE);
+        takeRecords.mockReturnValueOnce([COVERED]);
+        expect(detector.isUncovered()).toBe(false);
+    });
+
+    test('forgets previous reports once disconnected', () => {
+        const detector = createDetector();
+        report(COVERED);
+        detector.disconnect();
+        report(VISIBLE);
+        expect(detector.isUncovered()).toBe(true);
+    });
+
+    test('does nothing in browsers without support for `trackVisibility`', async () => {
+        await load(false);
+        const observer = vi.fn();
+        vi.stubGlobal('IntersectionObserver', observer);
+        expect(createDetector().isUncovered()).toBe(true);
+        expect(observer).not.toHaveBeenCalled();
+    });
+});
+
 describe('`safeMatch`', () => {
     let el: HTMLElement;
 
@@ -441,25 +596,5 @@ describe('`safeQuery`', () => {
 
         const result = safeQuery('.test-item');
         expect(result).toEqual([]);
-    });
-});
-
-describe('getActiveModal', () => {
-    afterEach(() => vi.restoreAllMocks());
-
-    test('should ignore elements in fullscreen', () => {
-        const video = document.createElement('video');
-        const dialog = document.createElement('dialog');
-        [video, dialog].forEach((el) =>
-            vi
-                .spyOn(el, 'matches')
-                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
-        );
-
-        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
-        elements.mockReturnValue([dialog, video]);
-        expect(getActiveModal()).toBe(dialog);
-        elements.mockReturnValue([video]);
-        expect(getActiveModal()).toBe(null);
     });
 });
