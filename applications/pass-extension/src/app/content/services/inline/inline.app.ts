@@ -6,7 +6,7 @@ import type { Dimensions, Rect } from '@proton/pass/types/utils/dom';
 import { animatePositionChange } from '@proton/pass/utils/dom/animation';
 import { pixelEncoder } from '@proton/pass/utils/dom/computed-styles';
 import { createElement } from '@proton/pass/utils/dom/create-element';
-import { TopLayerManager } from '@proton/pass/utils/dom/popover';
+import { TopLayerManager, createOcclusionGuard } from '@proton/pass/utils/dom/popover';
 import { repaint } from '@proton/pass/utils/dom/repaint';
 import { asyncLock } from '@proton/pass/utils/fp/promises';
 import { safeAsyncCall, safeCall } from '@proton/pass/utils/fp/safe-call';
@@ -153,6 +153,24 @@ export const createInlineApp = <T extends InlineRequest>({
 
     iframe.style.setProperty(`--frame-animation`, animation);
 
+    /** Starts after the opening animation: the browser reports a transparent iframe as covered */
+    const occlusion = createOcclusionGuard(iframe);
+    listeners.addListener(iframe, 'animationend', () => state.visible && occlusion.observe());
+
+    /** The browser also reports an iframe as covered when it is under our own toast or dropdown */
+    const overlapsOwnApp = () => {
+        const { top, right, bottom, left } = iframe.getBoundingClientRect();
+        return Array.from(popover.root.shadowRoot.querySelectorAll('iframe.visible')).some((el) => {
+            if (el === iframe) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
+        });
+    };
+
+    /** Protects user actions from clickjacking */
+    const isTrustedAction = () =>
+        TopLayerManager.ensureTopLevel(popover.root.customElement) && (!occlusion.isCovered() || overlapsOwnApp());
+
     const cancel = withContext<() => boolean>((ctx) => !ctx || ctx.getState().stale);
     const ensureLoaded = asyncLock(() => waitUntil({ check: () => state.loaded, cancel }, 50));
     const ensureReady = asyncLock(() => waitUntil({ check: () => state.ready, cancel }, 20));
@@ -211,9 +229,7 @@ export const createInlineApp = <T extends InlineRequest>({
 
         const safeHandler = (message: Maybe<InlineMessageWithSender>) => {
             if (message?.type === type && message.sender === id) {
-                /** If the message handler is a result of an iframe user-action,
-                 * validate the action against potential click-jacking attacks */
-                const trusted = !options?.userAction || TopLayerManager.ensureTopLevel(popover.root.customElement);
+                const trusted = !options?.userAction || isTrustedAction();
                 if (trusted) handler(message as BoundMessageType);
                 else logger.warn(`[IFrame::${id}] Untrusted user action`);
             }
@@ -252,6 +268,7 @@ export const createInlineApp = <T extends InlineRequest>({
         pubsub.publish({ type: 'close', state, request: state.request, options }); /* ⚠️ call before resetting state */
 
         iframe.classList.remove('visible');
+        occlusion.disconnect();
         repaint(iframe);
 
         state.visible = false;

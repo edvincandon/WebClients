@@ -18,6 +18,18 @@
 	margin: 0 !important;
 	display: block !important;
 
+	/* A page can apply these styles to every element. The browser would then report the
+	 * iframes as covered, see `createOcclusionGuard`. `!important` wins over the page here */
+	opacity: 1 !important;
+	filter: none !important;
+	mix-blend-mode: normal !important;
+	transform: none !important;
+	scale: none !important;
+	rotate: none !important;
+	translate: none !important;
+	perspective: none !important;
+	backdrop-filter: none !important;
+
 	/* Must match the iframe documents' color-scheme, or Firefox paints a white background behind them */
 	color-scheme: normal !important;
 
