@@ -2,7 +2,7 @@ import { shadowRegistry } from '@protontech/autofill/utils/shadow';
 
 import { wait } from '@proton/shared/lib/helpers/promise';
 
-import { TopLayerManager, getActiveModal, safeMatch, safeQuery } from './popover';
+import { TopLayerManager, createOcclusionGuard, getActiveModal, safeMatch, safeQuery } from './popover';
 
 describe('TopLayerManager', () => {
     /** Neither selector is supported by the test environment */
@@ -346,6 +346,139 @@ describe('TopLayerManager', () => {
     });
 });
 
+describe('getActiveModal', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test('should ignore elements in fullscreen', () => {
+        const video = document.createElement('video');
+        const dialog = document.createElement('dialog');
+        [video, dialog].forEach((el) =>
+            vi
+                .spyOn(el, 'matches')
+                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
+        );
+
+        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
+        elements.mockReturnValue([dialog, video]);
+        expect(getActiveModal()).toBe(dialog);
+        elements.mockReturnValue([video]);
+        expect(getActiveModal()).toBe(null);
+    });
+});
+
+describe('createOcclusionGuard', () => {
+    type Report = { isIntersecting: boolean; isVisible?: boolean };
+
+    const VISIBLE: Report = { isIntersecting: true, isVisible: true };
+    const COVERED: Report = { isIntersecting: true, isVisible: false };
+
+    let report: (...entries: Report[]) => void;
+
+    const createGuard = () => {
+        const guard = createOcclusionGuard(document.createElement('iframe'));
+        guard.observe();
+        return guard;
+    };
+
+    const setTime = (time: number) => vi.spyOn(performance, 'now').mockReturnValue(time);
+
+    beforeEach(() => {
+        setTime(1000);
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(callback: (entries: Report[]) => void) {
+                    report = (...entries) => callback(entries);
+                }
+                observe = vi.fn();
+                disconnect = vi.fn();
+            }
+        );
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    test('is not covered until the browser reports it', () => {
+        const guard = createGuard();
+        expect(guard.isCovered()).toBe(false);
+        report(VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is not covered when only one of our own elements is over it', () => {
+        const own = vi.fn(() => true);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        expect(guard.isCovered()).toBe(false);
+
+        /** Our own element closes: no delay */
+        own.mockReturnValue(false);
+        report(VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is covered if an overlay is still there without our own element', () => {
+        const own = vi.fn(() => true);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        own.mockReturnValue(false);
+        expect(guard.isCovered()).toBe(true);
+    });
+
+    test('is covered if an overlay was there before our own element', () => {
+        const own = vi.fn(() => false);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        own.mockReturnValue(true);
+        setTime(5000);
+        expect(guard.isCovered()).toBe(true);
+    });
+
+    test('is covered while the overlay is there, and for 1s after', () => {
+        const guard = createGuard();
+        report(COVERED);
+        setTime(5000);
+        expect(guard.isCovered()).toBe(true);
+
+        report(VISIBLE);
+        setTime(5999);
+        expect(guard.isCovered()).toBe(true);
+        setTime(6000);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('only uses the last report', () => {
+        const guard = createGuard();
+        report(COVERED, VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is not covered when out of the viewport', () => {
+        const guard = createGuard();
+        report({ isIntersecting: false, isVisible: false });
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is never covered in browsers without support for `trackVisibility`', () => {
+        const guard = createGuard();
+        report({ isIntersecting: true });
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is not covered anymore once disconnected', () => {
+        const guard = createGuard();
+        report(COVERED);
+        guard.disconnect();
+        expect(guard.isCovered()).toBe(false);
+    });
+});
+
 describe('`safeMatch`', () => {
     let el: HTMLElement;
 
@@ -401,25 +534,5 @@ describe('`safeQuery`', () => {
 
         const result = safeQuery('.test-item');
         expect(result).toEqual([]);
-    });
-});
-
-describe('getActiveModal', () => {
-    afterEach(() => vi.restoreAllMocks());
-
-    test('should ignore elements in fullscreen', () => {
-        const video = document.createElement('video');
-        const dialog = document.createElement('dialog');
-        [video, dialog].forEach((el) =>
-            vi
-                .spyOn(el, 'matches')
-                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
-        );
-
-        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
-        elements.mockReturnValue([dialog, video]);
-        expect(getActiveModal()).toBe(dialog);
-        elements.mockReturnValue([video]);
-        expect(getActiveModal()).toBe(null);
     });
 });
