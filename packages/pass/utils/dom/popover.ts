@@ -23,6 +23,12 @@ export const safeQuery = (selector: string, scope: ParentNode = document): HTMLE
  * windows where `ensureTopLevel` would otherwise pass (e.g. via a 1ms setInterval). */
 const POISON_WINDOW_MS = 150;
 
+/** Duration (ms) to keep an element considered covered after the last report of the browser.
+ * Longer than `POISON_WINDOW_MS`: the browser only checks every 100ms, and does not report
+ * a blinking overlay each time. A longer duration would refuse valid clicks on a toast, once
+ * the page has closed a dialog. */
+const OCCLUSION_WINDOW_MS = 1_000;
+
 const MIN_VISIBLE_OPACITY = 0.9;
 
 const isInTopLayer = (el: HTMLElement): boolean => safeMatch(el, ':modal') || safeMatch(el, ':popover-open');
@@ -194,6 +200,55 @@ export const TopLayerManager = (() => {
         },
     };
 })();
+
+/** Not in the DOM types yet */
+type VisibilityOptions = { trackVisibility: boolean; delay: number };
+type VisibilityEntry = IntersectionObserverEntry & { isVisible?: boolean };
+
+type OcclusionGuardState = {
+    covered: boolean;
+    /** Timestamp (via `performance.now`) of the last report of `element` as covered */
+    coveredAt: number;
+};
+
+export type OcclusionGuard = {
+    observe: () => void;
+    disconnect: () => void;
+    isCovered: () => boolean;
+};
+
+/** Asks the browser if something is painted over an element. `TopLayerManager` needs `toggle`
+ * events to know the order of popovers. Pages can stop these events, or open a popover from a
+ * shadow root which we do not know. Use both: the browser can miss an overlay which blinks at
+ * the same rate as its checks.
+ *
+ * Chrome only: `isVisible` is `undefined` elsewhere, and the element is never reported as covered.
+ * https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-trackvisibility */
+export const createOcclusionGuard = (element: HTMLElement): OcclusionGuard => {
+    const state: OcclusionGuardState = { covered: false, coveredAt: -Infinity };
+
+    const onIntersection: IntersectionObserverCallback = (entries) => {
+        const { isIntersecting, isVisible } = lastItem(entries) as VisibilityEntry;
+        const covered = isIntersecting && isVisible === false;
+        if (covered || state.covered) state.coveredAt = performance.now();
+        state.covered = covered;
+    };
+
+    /** 100ms is the shortest delay allowed when tracking visibility */
+    const options: IntersectionObserverInit & VisibilityOptions = { trackVisibility: true, delay: 100 };
+    const observer = new IntersectionObserver(onIntersection, options);
+
+    return {
+        observe: () => observer.observe(element),
+        disconnect: () => {
+            observer.disconnect();
+            state.covered = false;
+            state.coveredAt = -Infinity;
+        },
+        /** Pages can hide their overlay between the `mousedown` and the `click` */
+        isCovered: () => state.covered || performance.now() - state.coveredAt < OCCLUSION_WINDOW_MS,
+    };
+};
 
 export const showPopover = safeCall((target: HTMLElement) => target.showPopover());
 export const hidePopover = safeCall((target: HTMLElement) => target.hidePopover());

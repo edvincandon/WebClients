@@ -2,7 +2,7 @@ import { shadowRegistry } from '@protontech/autofill/utils/shadow';
 
 import { wait } from '@proton/shared/lib/helpers/promise';
 
-import { TopLayerManager, safeMatch, safeQuery } from './popover';
+import { TopLayerManager, createOcclusionGuard, safeMatch, safeQuery } from './popover';
 
 describe('TopLayerManager', () => {
     /** Neither selector is supported by the test environment */
@@ -343,6 +343,87 @@ describe('TopLayerManager', () => {
                 setOpen(overlay, false);
             }
         });
+    });
+});
+
+describe('createOcclusionGuard', () => {
+    type Report = { isIntersecting: boolean; isVisible?: boolean };
+
+    const VISIBLE: Report = { isIntersecting: true, isVisible: true };
+    const COVERED: Report = { isIntersecting: true, isVisible: false };
+
+    let report: (...entries: Report[]) => void;
+
+    const createGuard = () => {
+        const guard = createOcclusionGuard(document.createElement('iframe'));
+        guard.observe();
+        return guard;
+    };
+
+    const setTime = (time: number) => vi.spyOn(performance, 'now').mockReturnValue(time);
+
+    beforeEach(() => {
+        setTime(1000);
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(callback: (entries: Report[]) => void) {
+                    report = (...entries) => callback(entries);
+                }
+                observe = vi.fn();
+                disconnect = vi.fn();
+            }
+        );
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    test('is not covered until the browser reports it', () => {
+        const guard = createGuard();
+        expect(guard.isCovered()).toBe(false);
+        report(VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is covered while the overlay is there, and for 1s after', () => {
+        const guard = createGuard();
+        report(COVERED);
+        setTime(5000);
+        expect(guard.isCovered()).toBe(true);
+
+        report(VISIBLE);
+        setTime(5999);
+        expect(guard.isCovered()).toBe(true);
+        setTime(6000);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('only uses the last report', () => {
+        const guard = createGuard();
+        report(COVERED, VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is not covered when out of the viewport', () => {
+        const guard = createGuard();
+        report({ isIntersecting: false, isVisible: false });
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is never covered in browsers without support for `trackVisibility`', () => {
+        const guard = createGuard();
+        report({ isIntersecting: true });
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is not covered anymore once disconnected', () => {
+        const guard = createGuard();
+        report(COVERED);
+        guard.disconnect();
+        expect(guard.isCovered()).toBe(false);
     });
 });
 
