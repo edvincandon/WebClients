@@ -7,7 +7,8 @@
  * cache for short-circuits and exposes `coverage` / `hiddenByOpacity` for the write. */
 
 import type { MaybeNull } from "@protontech/autofill/types/utils";
-import { shadowPiercingAncestors } from "@protontech/autofill/utils/shadow-dom";
+import { composedParent } from "@protontech/autofill/utils/shadow-dom";
+import { getAssignedSlot } from "@protontech/autofill/utils/shadow/hosts";
 import { visibilityCache } from "./cache";
 import type { LazyRect } from "./geometry";
 import { containedInAncestor, isClipped, isNegligibleRect, lazyRect, scrollerReachable } from "./geometry";
@@ -26,6 +27,8 @@ export type VisibilityWalkInit = {
   opacity: boolean;
   /** Whether to consult and short-circuit on the verdict cache. */
   useCache: boolean;
+  /** Whether a component can hide the elements in its slots. */
+  slots: boolean;
 };
 
 export class VisibilityWalk {
@@ -51,17 +54,19 @@ export class VisibilityWalk {
   private readonly viewport: Viewport;
   private readonly opacity: boolean;
   private readonly useCache: boolean;
+  private readonly slots: boolean;
 
   /* The element's own bounding rect, memoised once: what `anchor` grounds on. */
   private readonly ownRect: LazyRect;
 
-  constructor({ element, win, doc, viewport, opacity, useCache }: VisibilityWalkInit) {
+  constructor({ element, win, doc, viewport, opacity, useCache, slots }: VisibilityWalkInit) {
     this.element = element;
     this.win = win;
     this.doc = doc;
     this.viewport = viewport;
     this.opacity = opacity;
     this.useCache = useCache;
+    this.slots = slots;
     this.ownRect = lazyRect(element);
   }
 
@@ -156,9 +161,10 @@ export class VisibilityWalk {
       return null;
     }
 
-    /* `display: contents` generates no box: drop the box reference and keep ascending; clip/overflow don't apply. */
+    /* `display: contents` generates no box: drop the box reference and keep ascending; clip/overflow don't apply.
+     * Keep it for slots: a fixed ancestor must still ground on what is slotted. */
     if (style.display === "contents") {
-      this.clearBox();
+      if (ancestor.localName !== "slot") this.clearBox();
       return null;
     }
 
@@ -204,10 +210,15 @@ export class VisibilityWalk {
     return null;
   }
 
+  /** A slotted element is rendered in its slot: go through the elements around it */
+  private parentOf(el: HTMLElement): MaybeNull<HTMLElement> {
+    return (this.slots ? getAssignedSlot(el) : null) ?? composedParent(el);
+  }
+
   /** Walk the shadow-piercing ancestor chain to <body>, hiding on any ancestor's style or
    * geometry, else visible if the root scroller can bring the anchor on screen. */
   evaluate(): boolean {
-    for (const ancestor of shadowPiercingAncestors(this.element) as Generator<HTMLElement>) {
+    for (let ancestor: MaybeNull<HTMLElement> = this.element; ancestor; ancestor = this.parentOf(ancestor)) {
       /* At <body>, visible iff the root scroller can bring the anchor on screen (catches
        * e.g. a static field at `margin-left: 200vw`). */
       if (ancestor === this.doc.body) return this.satisfies((rect) => this.viewport.canScrollIntoView(rect));

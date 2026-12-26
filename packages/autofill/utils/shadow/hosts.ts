@@ -66,6 +66,18 @@ const getOpenOrClosedShadowRoot: ShadowRootAccessor = (() => {
  * Still comes first, as these APIs are 40x slower on Chrome. */
 export const getShadowRoot: ShadowRootAccessor = (el) => el.shadowRoot ?? getOpenOrClosedShadowRoot(el);
 
-/** Parent in the flat tree: slotted elements are rendered where their slot is. Slots of
- * closed roots are not exposed, falls back to the parent in the page. */
+/** `el.assignedSlot` is `null` in closed roots: look for the slot in the root of the parent.
+ * Slow on Chrome, do not use it on every element of a page. Does not use `isValidShadowHostName`: a page can use the prefix of our elements for its own. */
+export const getAssignedSlot = (el: Element): HTMLSlotElement | null => {
+  if (el.assignedSlot) return el.assignedSlot;
+
+  const parent = el.parentElement;
+  if (!parent || !(isCustomElementName(parent.localName) || BUILT_IN_HOST_NAMES.has(parent.localName))) return null;
+
+  const slots = getShadowRoot(parent)?.querySelectorAll("slot") ?? [];
+  return Array.from(slots).find((slot) => slot.assignedElements().includes(el)) ?? null;
+};
+
+/** Parent in the flat tree: slotted elements are rendered where their slot is. Ignores the
+ * slots of closed roots, falls back to the parent in the page. */
 export const flatTreeParent = (el: Element): HTMLElement | null => el.assignedSlot ?? composedParent(el);
