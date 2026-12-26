@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { attachShadowRoot } from "../../tests/dom";
-import { isValidShadowHostName, kCustomElementSelector, kHostCandidateSelector } from "./hosts";
+import { getAssignedSlot, isValidShadowHostName, kCustomElementSelector, kHostCandidateSelector } from "./hosts";
 
 const create = (html: string) => {
   const template = document.createElement("div");
@@ -16,6 +16,30 @@ describe("Shadow hosts", () => {
     expect(tags.filter(isValidShadowHostName)).toEqual(["div", "p", "x-login"]);
     expect(matches(kHostCandidateSelector)).toEqual(["div", "p", "x-login"]);
     expect(matches(kCustomElementSelector)).toEqual(["x-login"]);
+  });
+
+  describe("`getAssignedSlot`", () => {
+    const setup = (tag: string, mode: ShadowRootMode, html: string) => {
+      const host = create(`<${tag}><input /></${tag}>`);
+      const root = attachShadowRoot(host, html, mode);
+      return { input: host.querySelector("input")!, root };
+    };
+
+    describe.each(["x-field", "div"])("in `%s`", (tag) => {
+      test.each<ShadowRootMode>(["open", "closed"])("should find the slot in %s roots", async (mode) => {
+        const { input, root } = setup(tag, mode, '<slot name="label"></slot><p><slot></slot></p>');
+        vi.stubGlobal("chrome", { dom: { openOrClosedShadowRoot: (el: Element) => (el === input.parentElement ? root : null) } });
+        vi.resetModules();
+        const { getAssignedSlot } = await import("./hosts");
+        expect(getAssignedSlot(input)).toBe(root.querySelector("p > slot"));
+        vi.unstubAllGlobals();
+      });
+    });
+
+    test("should not find a slot for elements which are not rendered", () => {
+      expect(getAssignedSlot(setup("x-field", "open", '<slot name="label"></slot>').input)).toBe(null);
+      expect(getAssignedSlot(setup("x-field", "open", "").input)).toBe(null);
+    });
   });
 
   describe("`getShadowRoot`", () => {

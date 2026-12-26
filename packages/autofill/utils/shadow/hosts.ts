@@ -74,3 +74,13 @@ export const readShadowRoot: ShadowRootAccessor = (el) => el.shadowRoot ?? getOp
 
 /** Open or closed. Safe on any element, and free for the ones which cannot have a root */
 export const getShadowRoot: ShadowRootAccessor = (el) => (isValidShadowHostName(el.localName) ? readShadowRoot(el) : null);
+
+/** `el.assignedSlot` is `null` in closed roots: look for the slot in the root of the parent.
+ * Slow on Chrome, do not use it on every element of a page. */
+export const getAssignedSlot = (el: Element): HTMLSlotElement | null => {
+  if (el.assignedSlot) return el.assignedSlot;
+
+  const parent = el.parentElement;
+  const slots = parent ? (getShadowRoot(parent)?.querySelectorAll("slot") ?? []) : [];
+  return Array.from(slots).find((slot) => slot.assignedElements().includes(el)) ?? null;
+};

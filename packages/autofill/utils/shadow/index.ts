@@ -1,4 +1,4 @@
-export { addOwnHost, getShadowRoot } from "./hosts";
+export { addOwnHost, getAssignedSlot, getShadowRoot } from "./hosts";
 export { isFieldHost } from "./host-index";
 export { shadowRegistry } from "./registry";
 export * from "./tree";

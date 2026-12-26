@@ -1,3 +1,5 @@
+import { getShadowRoot } from "./shadow/hosts";
+
 /** Type guard to check if a node is a `ShadowRoot` */
 export const isShadowRoot = (el: Node): el is ShadowRoot => el instanceof ShadowRoot;
 
@@ -14,18 +16,6 @@ export const composedParent = (el: Element): HTMLElement | null => {
   if (el.parentElement) return el.parentElement;
   const parent = el.parentNode;
   return parent && isShadowRoot(parent) ? (parent.host as HTMLElement) : null;
-};
-
-/** Generates all ancestor elements of the given element, traversing
- * across shadow DOM boundaries. Yields the element itself first, then
- * walks up through parents and shadow hosts. */
-export const shadowPiercingAncestors = function* (element: Element) {
-  let current: Element | null = element;
-
-  while (current) {
-    yield current;
-    current = composedParent(current);
-  }
 };
 
 /** Checks if a container element contains another element, traversing
@@ -74,5 +64,5 @@ export const shadowPiercingContains = (container: HTMLElement | Document, el: HT
  * Does not traverse nested shadow DOMs. */
 export const shallowShadowQuerySelector = (el: HTMLElement | Document, selector: string): HTMLElement | null => {
   if (!(el instanceof HTMLElement)) return el.querySelector<HTMLElement>(selector);
-  return el.querySelector<HTMLElement>(selector) ?? el.shadowRoot?.querySelector<HTMLElement>(selector) ?? null;
+  return el.querySelector<HTMLElement>(selector) ?? getShadowRoot(el)?.querySelector<HTMLElement>(selector) ?? null;
 };

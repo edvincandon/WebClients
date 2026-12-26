@@ -7,7 +7,8 @@ import { any } from "@protontech/autofill/utils/combinators";
 import { flagAsHidden, isOverride } from "@protontech/autofill/utils/flags";
 import { isIFrameField } from "@protontech/autofill/utils/iframe";
 import { matchHidden } from "@protontech/autofill/utils/re";
-import { isCustomElementWithShadowRoot, isShadowElement } from "@protontech/autofill/utils/shadow-dom";
+import { isShadowElement } from "@protontech/autofill/utils/shadow-dom";
+import { getShadowRoot } from "@protontech/autofill/utils/shadow/hosts";
 import { composedQueryAll } from "@protontech/autofill/utils/shadow/tree";
 import { sanitizeStringWithSpaces } from "@protontech/autofill/utils/text";
 import { type QuickCheckOptions, quickCache, visibilityCache } from "./cache";
@@ -16,7 +17,14 @@ import { VisibilityWalk } from "./walk";
 
 export { getRootScrollability } from "./viewport";
 
-type IsVisibleOptions = { opacity: boolean; skipCache?: boolean };
+type IsVisibleOptions = {
+  opacity: boolean;
+  skipCache?: boolean;
+  /** Also check the elements around the slots which the element is rendered in. Use it before
+   * filling, not for detection: nothing detects a form again when its component reveals it.
+   * Never cached. */
+  slots?: boolean;
+};
 
 /** Reset every memoised visibility verdict. Must run once per detection pass so
  * verdicts never leak between runs (see `clearDetectionCache`). */
@@ -33,7 +41,8 @@ export const clearVisibilityCache = () => {
  * viewport, boxless ancestors ground on the nearest box. `VisibilityWalk` (see walk.ts)
  * holds the state and the cascade; a hidden verdict is cached only for the chain it covers. */
 export const isVisible = (fnodeOrElement: Fnode | HTMLElement, options: IsVisibleOptions): boolean => {
-  const useCache = !options.skipCache;
+  const slots = options.slots ?? false;
+  const useCache = !options.skipCache && !slots;
 
   const element = utils.toDomElement(fnodeOrElement);
   const cache = visibilityCache.read(element, options.opacity);
@@ -43,7 +52,7 @@ export const isVisible = (fnodeOrElement: Fnode | HTMLElement, options: IsVisibl
   const doc = win.document;
   const viewport = getViewport(win, doc);
 
-  const walk = new VisibilityWalk({ element, win, doc, viewport, opacity: options.opacity, useCache });
+  const walk = new VisibilityWalk({ element, win, doc, viewport, opacity: options.opacity, useCache, slots });
   const visible = walk.evaluate();
 
   /* Cache the verdict over the covered chain (already trimmed to the nodes it covers).
@@ -105,7 +114,7 @@ export const isVisibleForm = (form: HTMLElement, options: Partial<Pick<IsVisible
     if (fields.some((input) => isVisible(input, { opacity: false, ...options }))) return true;
 
     /** Website rules may target custom elements without any input, or hiding the actual ones */
-    return isOverride(form) && (isCustomElementWithShadowRoot(form) || isShadowElement(form));
+    return isOverride(form) && (getShadowRoot(form) !== null || isShadowElement(form));
   })();
 
   if (!visible) flagAsHidden(form);
