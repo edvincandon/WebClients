@@ -37,6 +37,7 @@ describe('Autofill utils', () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         vi.clearAllMocks();
         input = document.createElement('input');
+        document.body.replaceChildren(input);
         dispatchEvent = vi.spyOn(input, 'dispatchEvent').mockReturnValue(true);
         inputClick = vi.spyOn(input, 'click').mockImplementation(() => {});
         inputFocus = vi.spyOn(input, 'focus').mockImplementation(() => {});
@@ -114,6 +115,16 @@ describe('Autofill utils', () => {
                     expect(event.bubbles).toBe(true);
                 }
             });
+        });
+    });
+
+    describe('Shadow roots', () => {
+        /** Components can listen from outside of their root. Native `change` events do not cross it */
+        test('should dispatch events which cross shadow roots, except `change`', async () => {
+            await fill(createAutofill(input), 'test');
+            const composed = dispatchEvent.mock.calls.filter(([event]) => event.composed).map(([event]) => event.type);
+            expect(composed).toEqual(expect.arrayContaining(['keydown', 'keypress', 'keyup', 'input']));
+            expect(composed).not.toContain('change');
         });
     });
 

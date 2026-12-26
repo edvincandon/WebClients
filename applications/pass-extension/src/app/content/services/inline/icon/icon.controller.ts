@@ -1,3 +1,4 @@
+import { composedParent } from '@protontech/autofill';
 import debounce from 'lodash/debounce';
 
 import { clientDisabled, clientLocked } from '@proton/pass/lib/client';
@@ -31,7 +32,9 @@ import {
     cleanupStyleOverrides,
     computeIconInjectionStyles,
     createIcon,
+    getNamedSlot,
     hasIconInjectionStylesChanged,
+    lacksDefaultSlot,
     resolveInjectionAnchor,
     shouldCreateContainingBlock,
 } from './icon.utils';
@@ -85,7 +88,13 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     const siblingInput = isInputElement(nextSibling) && nextSibling.type !== 'hidden';
 
     const noAnchor = anchor.element === input || anchor.element === input.parentElement;
-    const container = noAnchor ? input.parentElement! : anchor.element;
+    const container = noAnchor ? composedParent(input)! : anchor.element;
+    const inputParent = input.parentNode!;
+    /** Observing a host does not report changes in its shadow root, where the input can be */
+    const observedParent = noAnchor || !anchor.element.contains(input) ? inputParent : anchor.element;
+    /** Also next to the input when its box is a component with no default slot */
+    const nextToInput = noAnchor || lacksDefaultSlot(anchor.element);
+    const target = nextToInput ? inputParent : anchor.element;
     const checkParentFrame = !mainFrame && formHandle.fields.size === 1;
 
     if (shouldCreateContainingBlock(container, form, formHandle.scrollParent(field.element))) {
@@ -94,9 +103,10 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
         container.style.position = 'relative';
     }
 
-    const injectAfter = noAnchor && !siblingInput;
+    /** Next to a slot, the control is in another tree: `nextSibling` of the input is left untouched */
+    const injectAfter = nextToInput && (!siblingInput || getNamedSlot(input) !== null);
     if (injectAfter) resolveInjectionAnchor(input).after(control);
-    else container.appendChild(control);
+    else target.appendChild(control);
 
     const state: IconState = {
         abortCtrl: null,
@@ -303,7 +313,7 @@ export const createIconController = (options: IconControllerOptions): MaybeNull<
     /** DOM mutations may affect field layout (error messages, tooltips, icons).
      * Revalidate anchor element positioning with reflow=true to ensure
      * icon remains correctly positioned relative to potentially changed boundaries. */
-    listeners.addObserver(container, reflow(debouncedReposition), { childList: true, subtree: true });
+    listeners.addObserver(observedParent, reflow(debouncedReposition), { childList: true, subtree: true });
     listeners.addObserver(input, debouncedReposition, FIELD_ATTRS_FILTER);
     listeners.addResizeObserver(field.getFormHandle().element, debouncedReposition, { passive: true });
 

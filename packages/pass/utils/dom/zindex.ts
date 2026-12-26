@@ -1,4 +1,5 @@
 import type { MaybeNull } from '../../types/utils';
+import { getParent } from './tree';
 
 const getZIndex = (el: HTMLElement, styles?: CSSStyleDeclaration): number => {
     const { zIndex } = styles ?? getComputedStyle(el);
@@ -10,7 +11,7 @@ const getZIndex = (el: HTMLElement, styles?: CSSStyleDeclaration): number => {
  * check MDN documentation for missing cases in case they become relevant :
  * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Understanding_z-index/Stacking_context */
 const isStackingContext = (el: HTMLElement, styles?: CSSStyleDeclaration): boolean => {
-    const parent = el.parentElement;
+    const parent = getParent(el);
     const { zIndex, position, containerType } = styles ?? getComputedStyle(el);
     const hasZIndex = zIndex !== '' && zIndex !== 'auto';
 
@@ -61,7 +62,7 @@ export const getOverlayZIndex = (els: HTMLElement[], container: HTMLElement) => 
 
     const maxs = els.map((el) => {
         let maxZIndex = getZIndex(el);
-        let current = el.parentElement;
+        let current = getParent(el);
 
         while (current && current !== container) {
             const result = cache?.get(current) ?? analyzeElementStack(current);
@@ -71,7 +72,7 @@ export const getOverlayZIndex = (els: HTMLElement[], container: HTMLElement) => 
             else maxZIndex = Math.max(maxZIndex, zIndex);
 
             cache?.set(current, result);
-            current = current.parentElement;
+            current = getParent(current);
         }
 
         return maxZIndex;

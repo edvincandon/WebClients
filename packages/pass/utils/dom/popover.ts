@@ -4,8 +4,8 @@ import type { MaybeNull } from '../../types/utils';
 import { eq } from '../fp/predicates';
 import { safeCall } from '../fp/safe-call';
 import { createListenerStore } from '../listener/factory';
-import { findAssignedSlot } from './custom-elements';
 import { isHTMLElement } from './predicates';
+import { getClosest } from './tree';
 
 export const POPOVER_SUPPORTED = 'popover' in HTMLElement.prototype || process.env.NODE_ENV === 'test';
 
@@ -142,12 +142,7 @@ export const showPopover = safeCall((target: HTMLElement) => target.showPopover(
 export const hidePopover = safeCall((target: HTMLElement) => target.hidePopover());
 
 /** Finds the closest ancestor element that creates a modal context and captures focus */
-export const getClosestModal = (target: HTMLElement) =>
-    target.closest<HTMLElement>(':modal') ??
-    (() => {
-        const slot = findAssignedSlot(target);
-        return slot?.closest<HTMLElement>(':modal');
-    })();
+export const getClosestModal = (target: HTMLElement) => getClosest(target, ':modal');
 
 /** Returns the topmost modal element that's currently active in the document */
 export const getActiveModal = () => lastItem(TopLayerManager.elements.filter((el) => el.matches(':modal'))) ?? null;
