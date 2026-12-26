@@ -408,6 +408,38 @@ describe('createOcclusionGuard', () => {
         expect(guard.isCovered()).toBe(false);
     });
 
+    test('is not covered when only one of our own elements is over it', () => {
+        const own = vi.fn(() => true);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        expect(guard.isCovered()).toBe(false);
+
+        /** Our own element closes: no delay */
+        own.mockReturnValue(false);
+        report(VISIBLE);
+        expect(guard.isCovered()).toBe(false);
+    });
+
+    test('is covered if an overlay is still there without our own element', () => {
+        const own = vi.fn(() => true);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        own.mockReturnValue(false);
+        expect(guard.isCovered()).toBe(true);
+    });
+
+    test('is covered if an overlay was there before our own element', () => {
+        const own = vi.fn(() => false);
+        const guard = createOcclusionGuard(document.createElement('iframe'), own);
+        guard.observe();
+        report(COVERED);
+        own.mockReturnValue(true);
+        setTime(5000);
+        expect(guard.isCovered()).toBe(true);
+    });
+
     test('is covered while the overlay is there, and for 1s after', () => {
         const guard = createGuard();
         report(COVERED);

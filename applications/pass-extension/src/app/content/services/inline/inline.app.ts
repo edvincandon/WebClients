@@ -116,6 +116,9 @@ export interface InlineAppHandler<Request extends InlineRequest, Action = Inline
     subscribe: InlineApp<Request>['subscribe'];
 }
 
+/** Extent (px) of the `box-shadow` of iframes in `ProtonPassRoot.raw.scss`, measured in Chrome */
+const IFRAME_SHADOW_SIZE = 17;
+
 export const createInlineApp = <T extends InlineRequest>({
     animation,
     classNames,
@@ -153,23 +156,28 @@ export const createInlineApp = <T extends InlineRequest>({
 
     iframe.style.setProperty(`--frame-animation`, animation);
 
-    /** Starts after the opening animation: the browser reports a transparent iframe as covered */
-    const occlusion = createOcclusionGuard(iframe);
-    listeners.addListener(iframe, 'animationend', () => state.visible && occlusion.observe());
-
-    /** The browser also reports an iframe as covered when it is under our own toast or dropdown */
-    const overlapsOwnApp = () => {
+    /** The dropdown and the toast can overlap. The last one in the DOM is on top, and its shadow
+     * is enough for the browser to report the other one as covered. */
+    const isUnderOwnApp = () => {
         const { top, right, bottom, left } = iframe.getBoundingClientRect();
         return Array.from(popover.root.shadowRoot.querySelectorAll('iframe.visible')).some((el) => {
-            if (el === iframe) return false;
+            if (!(iframe.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
             const rect = el.getBoundingClientRect();
-            return rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
+            return (
+                rect.left - IFRAME_SHADOW_SIZE < right &&
+                rect.right + IFRAME_SHADOW_SIZE > left &&
+                rect.top - IFRAME_SHADOW_SIZE < bottom &&
+                rect.bottom + IFRAME_SHADOW_SIZE > top
+            );
         });
     };
 
+    /** Starts after the opening animation: the browser reports a transparent iframe as covered */
+    const occlusion = createOcclusionGuard(iframe, isUnderOwnApp);
+    listeners.addListener(iframe, 'animationend', () => state.visible && occlusion.observe());
+
     /** Protects user actions from clickjacking */
-    const isTrustedAction = () =>
-        TopLayerManager.ensureTopLevel(popover.root.customElement) && (!occlusion.isCovered() || overlapsOwnApp());
+    const isTrustedAction = () => TopLayerManager.ensureTopLevel(popover.root.customElement) && !occlusion.isCovered();
 
     const cancel = withContext<() => boolean>((ctx) => !ctx || ctx.getState().stale);
     const ensureLoaded = asyncLock(() => waitUntil({ check: () => state.loaded, cancel }, 50));

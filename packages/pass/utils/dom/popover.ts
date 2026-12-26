@@ -207,6 +207,8 @@ type VisibilityEntry = IntersectionObserverEntry & { isVisible?: boolean };
 
 type OcclusionGuardState = {
     covered: boolean;
+    /** Only covered by one of our own elements when the browser reported it */
+    expected: boolean;
     /** Timestamp (via `performance.now`) of the last report of `element` as covered */
     coveredAt: number;
 };
@@ -220,18 +222,20 @@ export type OcclusionGuard = {
 /** Asks the browser if something is painted over an element. `TopLayerManager` needs `toggle`
  * events to know the order of popovers. Pages can stop these events, or open a popover from a
  * shadow root which we do not know. Use both: the browser can miss an overlay which blinks at
- * the same rate as its checks.
+ * the same rate as its checks. `isExpected` tells if one of our own elements is over it.
  *
  * Chrome only: `isVisible` is `undefined` elsewhere, and the element is never reported as covered.
  * https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-trackvisibility */
-export const createOcclusionGuard = (element: HTMLElement): OcclusionGuard => {
-    const state: OcclusionGuardState = { covered: false, coveredAt: -Infinity };
+export const createOcclusionGuard = (element: HTMLElement, isExpected = () => false): OcclusionGuard => {
+    const state: OcclusionGuardState = { covered: false, expected: false, coveredAt: -Infinity };
 
     const onIntersection: IntersectionObserverCallback = (entries) => {
         const { isIntersecting, isVisible } = lastItem(entries) as VisibilityEntry;
         const covered = isIntersecting && isVisible === false;
-        if (covered || state.covered) state.coveredAt = performance.now();
+        const expected = covered && isExpected();
+        if ((covered && !expected) || (state.covered && !state.expected)) state.coveredAt = performance.now();
         state.covered = covered;
+        state.expected = expected;
     };
 
     /** 100ms is the shortest delay allowed when tracking visibility */
@@ -243,10 +247,14 @@ export const createOcclusionGuard = (element: HTMLElement): OcclusionGuard => {
         disconnect: () => {
             observer.disconnect();
             state.covered = false;
+            state.expected = false;
             state.coveredAt = -Infinity;
         },
         /** Pages can hide their overlay between the `mousedown` and the `click` */
-        isCovered: () => state.covered || performance.now() - state.coveredAt < OCCLUSION_WINDOW_MS,
+        isCovered: () => {
+            if (state.covered && !(state.expected && isExpected())) return true;
+            return performance.now() - state.coveredAt < OCCLUSION_WINDOW_MS;
+        },
     };
 };
 
