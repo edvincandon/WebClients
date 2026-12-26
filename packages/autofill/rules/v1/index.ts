@@ -10,8 +10,9 @@ import { featureScore, isNoopForm, outRuleWithCache, processFieldEffect, process
 import { isClassifiableField } from "@protontech/autofill/utils/field";
 import { isClassifiable } from "@protontech/autofill/utils/flags";
 import { overrides } from "@protontech/autofill/utils/overrides";
+import { composedQueryAll } from "@protontech/autofill/utils/shadow/tree";
 import { isVisibleForm } from "@protontech/autofill/utils/visible";
-import { dom, out, rule, type } from "@protontech/fathom";
+import { domQuery, out, rule, type } from "@protontech/fathom";
 
 const getRulesForFieldClass = (klass: FieldClass, featureComputer: FeatureComputer) => [
   rule(type(`${klass}-field`), type(klass), {}),
@@ -42,8 +43,8 @@ const ccRules = [
 
 export const getBaseRules = (featureProvider: FeatureProvider) =>
   [
-    rule(dom(formCandidateSelector), type("form-candidate"), {}),
-    rule(dom("input"), type("field-candidate"), {}),
+    rule(domQuery((doc) => composedQueryAll(doc, formCandidateSelector)), type("form-candidate"), {}),
+    rule(domQuery((doc) => composedQueryAll(doc, "input")), type("field-candidate"), {}),
     ...overrides,
 
     /* The `form` type will contain form elements of interests and clusters

@@ -34,6 +34,16 @@ export const MIN_FIELD_WIDTH = 30;
 export const MAX_INPUTS_PER_FORM = 50; /* user editable fields */
 export const MAX_FIELDS_PER_FORM = 100; /* including `[type="hidden"]` */
 
+/* Shadow roots a query searches, roots with fields first.
+ * The other roots are ignored, except the parents of these.
+ * Detection cannot be interrupted: with 3,000 roots of
+ * interest it takes 12ms, 45ms without a limit */
+export const MAX_INDEXED_ROOTS = 256;
+
+/* Nodes to visit when reading a text across shadow roots, as each
+ * needs its computed style : labels & buttons are way shorter */
+export const MAX_FLAT_TREE_TEXT_NODES = 200;
+
 export const MAX_HIDDEN_FIELD_VALUE_LENGTH = 320; /* max email length as a heuristic */
 export const HIDDEN_FIELD_IGNORE_VALUES = ["0", "1", "true", "false"];
 

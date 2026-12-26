@@ -6,6 +6,7 @@ import { FORM_CLUSTER_ATTR, kFieldSelector } from "../constants/selectors";
 import { FieldType, FormType } from "../types";
 import { or } from "./combinators";
 import { closestParent } from "./dom";
+import { composedQueryAll } from "./shadow/tree";
 
 export const isCluster = (el: HTMLElement) => el.getAttribute(FORM_CLUSTER_ATTR) !== null;
 export const flagCluster = (el: HTMLElement) => el.setAttribute(FORM_CLUSTER_ATTR, "");
@@ -16,11 +17,15 @@ type FlaggedElement = HTMLElement & {
   __PP_SKIP__?: boolean /* excluded from detection pipeline */;
   __PP_SEEN__?: boolean /* flagged as processed for detection triggers */;
   __PP_HIDDEN__?: boolean /* flagged as a hidden node */;
+  __PP_OVERRIDE__?: boolean /* form set by a website rule */;
 };
 
 export const isHidden = (el: HTMLElement) => (el as FlaggedElement).__PP_HIDDEN__ === true;
 export const flagAsHidden = (el: HTMLElement) => ((el as FlaggedElement).__PP_HIDDEN__ = true);
 export const removeHiddenFlag = (el: HTMLElement) => delete (el as FlaggedElement).__PP_HIDDEN__;
+
+export const isOverride = (el: HTMLElement) => (el as FlaggedElement).__PP_OVERRIDE__ === true;
+export const flagAsOverride = (el: HTMLElement) => ((el as FlaggedElement).__PP_OVERRIDE__ = true);
 
 export const attrIgnored = (el: HTMLElement) => el.getAttribute("data-protonpass-ignore") !== null;
 export const isIgnored = (el: HTMLElement) => (el as FlaggedElement).__PP_SKIP__ === true;
@@ -29,7 +34,7 @@ export const flagAsIgnored = (el: HTMLElement) => ((el as FlaggedElement).__PP_S
 export const removeIgnoredFlag = (el: HTMLElement) => delete (el as FlaggedElement).__PP_SKIP__;
 export const flagSubtreeAsIgnored = (el: HTMLElement) => {
   flagAsIgnored(el);
-  el.querySelectorAll<HTMLElement>(kFieldSelector).forEach(flagAsIgnored);
+  composedQueryAll(el, kFieldSelector).forEach(flagAsIgnored);
 };
 
 export const isProcessed = (el: HTMLElement) => (el as FlaggedElement).__PP_SEEN__ === true;
@@ -116,6 +121,6 @@ export const removeClassifierFlags = (target: HTMLElement, options: { preserveIg
   };
 
   clean(target);
-  target.querySelectorAll<HTMLElement>(kFieldSelector).forEach(clean);
+  composedQueryAll(target, kFieldSelector).forEach(clean);
   options.fields?.forEach(clean);
 };
