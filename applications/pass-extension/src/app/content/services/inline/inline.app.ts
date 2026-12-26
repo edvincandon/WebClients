@@ -6,7 +6,7 @@ import type { Dimensions, Rect } from '@proton/pass/types/utils/dom';
 import { animatePositionChange } from '@proton/pass/utils/dom/animation';
 import { pixelEncoder } from '@proton/pass/utils/dom/computed-styles';
 import { createElement } from '@proton/pass/utils/dom/create-element';
-import { TopLayerManager } from '@proton/pass/utils/dom/popover';
+import { TopLayerManager, createOcclusionGuard } from '@proton/pass/utils/dom/popover';
 import { repaint } from '@proton/pass/utils/dom/repaint';
 import { asyncLock } from '@proton/pass/utils/fp/promises';
 import { safeAsyncCall, safeCall } from '@proton/pass/utils/fp/safe-call';
@@ -116,6 +116,9 @@ export interface InlineAppHandler<Request extends InlineRequest, Action = Inline
     subscribe: InlineApp<Request>['subscribe'];
 }
 
+/** Extent (px) of the `box-shadow` of iframes in `ProtonPassRoot.raw.scss`, measured in Chrome */
+const IFRAME_SHADOW_SIZE = 17;
+
 export const createInlineApp = <T extends InlineRequest>({
     animation,
     classNames,
@@ -152,6 +155,29 @@ export const createInlineApp = <T extends InlineRequest>({
     });
 
     iframe.style.setProperty(`--frame-animation`, animation);
+
+    /** The dropdown and the toast can overlap. The last one in the DOM is on top, and its shadow
+     * is enough for the browser to report the other one as covered. */
+    const isUnderOwnApp = () => {
+        const { top, right, bottom, left } = iframe.getBoundingClientRect();
+        return Array.from(popover.root.shadowRoot.querySelectorAll('iframe.visible')).some((el) => {
+            if (!(iframe.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.left - IFRAME_SHADOW_SIZE < right &&
+                rect.right + IFRAME_SHADOW_SIZE > left &&
+                rect.top - IFRAME_SHADOW_SIZE < bottom &&
+                rect.bottom + IFRAME_SHADOW_SIZE > top
+            );
+        });
+    };
+
+    /** Starts after the opening animation: the browser reports a transparent iframe as covered */
+    const occlusion = createOcclusionGuard(iframe, isUnderOwnApp);
+    listeners.addListener(iframe, 'animationend', () => state.visible && occlusion.observe());
+
+    /** Protects user actions from clickjacking */
+    const isTrustedAction = () => TopLayerManager.ensureTopLevel(popover.root.customElement) && !occlusion.isCovered();
 
     const cancel = withContext<() => boolean>((ctx) => !ctx || ctx.getState().stale);
     const ensureLoaded = asyncLock(() => waitUntil({ check: () => state.loaded, cancel }, 50));
@@ -211,9 +237,7 @@ export const createInlineApp = <T extends InlineRequest>({
 
         const safeHandler = (message: Maybe<InlineMessageWithSender>) => {
             if (message?.type === type && message.sender === id) {
-                /** If the message handler is a result of an iframe user-action,
-                 * validate the action against potential click-jacking attacks */
-                const trusted = !options?.userAction || TopLayerManager.ensureTopLevel(popover.root.customElement);
+                const trusted = !options?.userAction || isTrustedAction();
                 if (trusted) handler(message as BoundMessageType);
                 else logger.warn(`[IFrame::${id}] Untrusted user action`);
             }
@@ -252,6 +276,7 @@ export const createInlineApp = <T extends InlineRequest>({
         pubsub.publish({ type: 'close', state, request: state.request, options }); /* ⚠️ call before resetting state */
 
         iframe.classList.remove('visible');
+        occlusion.disconnect();
         repaint(iframe);
 
         state.visible = false;

@@ -142,6 +142,18 @@ describe("`shadowRegistry`", () => {
       await vi.waitFor(() => expect(registry.fieldRoots.has(root)).toBe(true));
     });
 
+    test("should report each new root to subscribers, with or without fields", async () => {
+      const onRootAdded = vi.fn();
+      const unsubscribe = registry.subscribe(onRootAdded);
+      const root = attach(append("x-tooltip"), "<p></p>");
+      await vi.waitFor(() => expect(onRootAdded.mock.calls).toEqual([[root]]));
+
+      unsubscribe();
+      const other = attach(append("x-tooltip"), "<p></p>");
+      await vi.waitFor(() => expect(registry.roots.has(other)).toBe(true));
+      expect(onRootAdded).toHaveBeenCalledTimes(1);
+    });
+
     test("should detect fields added to & removed from a known root", async () => {
       const root = attach(append("x-steps"), "<p>step 1</p>");
       await vi.waitFor(() => expect(registry.roots.has(root)).toBe(true));

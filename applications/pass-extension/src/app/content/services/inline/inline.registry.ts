@@ -47,11 +47,15 @@ export interface InlineRegistry {
     setTheme: (theme?: PassThemeOption) => void;
 }
 
+/** Same reason as the other styles reset in `ProtonPassRoot.raw.scss`. Not on Safari:
+ * it would prevent the `repaint` of our root, see `createPopoverController` */
+const RESET_TRANSFORM = BUILD_TARGET === 'safari' ? '' : ':host { transform: none !important; }';
+
 const createIframeRoot = (rootTag: string, target?: HTMLElement) =>
     createCustomElement<ProtonPassRoot>({
         type: rootTag,
         parent: target ?? document.body,
-        styles: ProtonPassRootStyles,
+        styles: ProtonPassRootStyles + RESET_TRANSFORM,
     });
 
 /** Children of a host are only rendered if it has a slot for them. When the target
