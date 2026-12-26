@@ -16,18 +16,6 @@ export const composedParent = (el: Element): HTMLElement | null => {
   return parent && isShadowRoot(parent) ? (parent.host as HTMLElement) : null;
 };
 
-/** Generates all ancestor elements of the given element, traversing
- * across shadow DOM boundaries. Yields the element itself first, then
- * walks up through parents and shadow hosts. */
-export const shadowPiercingAncestors = function* (element: Element) {
-  let current: Element | null = element;
-
-  while (current) {
-    yield current;
-    current = composedParent(current);
-  }
-};
-
 /** Checks if a container element contains another element, traversing
  * across shadow DOM boundaries. Unlike the native contains() method,
  * this function will pierce through shadow roots to find containment
