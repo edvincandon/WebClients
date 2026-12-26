@@ -233,6 +233,61 @@ describe('computeIconShift', () => {
         expect(computeIconShift({ ...options, anchor: input, container: document.body })).toBe(30);
     });
 
+    test.each([
+        ['the input', 'input'],
+        ['the component', 'x-field'],
+    ])('should avoid buttons which a component renders over its slot, with %s as anchor', (_, selector) => {
+        document.body.innerHTML = '<x-field><input /></x-field>';
+        const host = document.querySelector('x-field')!;
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = '<slot></slot><button>clear</button>';
+
+        const button = root.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        /** Some browsers also return elements from outside of the root */
+        root.elementsFromPoint = () => [button, host, document.body];
+        document.elementsFromPoint = () => [host, document.body];
+
+        const anchor = document.querySelector<HTMLElement>(selector)!;
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
+    test('should avoid buttons around the slot of a component', () => {
+        document.body.innerHTML = '<x-field><x-input></x-input></x-field>';
+        const field = document.querySelector('x-field')!.attachShadow({ mode: 'open' });
+        field.innerHTML = '<div><slot></slot><button>clear</button></div>';
+        const anchor = document.querySelector<HTMLElement>('x-input')!;
+        const root = anchor.attachShadow({ mode: 'open' });
+        root.innerHTML = '<input />';
+
+        const button = field.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        field.elementsFromPoint = () => [button, field.querySelector('div')!];
+        root.elementsFromPoint = () => [root.querySelector('input')!];
+        document.elementsFromPoint = () => [document.body];
+
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
+    test('should avoid buttons of a component which gets the slot of another one', () => {
+        document.body.innerHTML = '<x-outer><input /></x-outer>';
+        const outer = document.querySelector('x-outer')!.attachShadow({ mode: 'open' });
+        outer.innerHTML = '<x-inner><slot></slot></x-inner>';
+        const inner = outer.querySelector('x-inner')!.attachShadow({ mode: 'open' });
+        inner.innerHTML = '<div><slot></slot><button>reveal</button></div><i>behind</i>';
+
+        const button = inner.querySelector('button')!;
+        button.getBoundingClientRect = rect(260, 40);
+        const behind = inner.querySelector('i')!;
+        behind.getBoundingClientRect = rect(200, 100);
+        inner.elementsFromPoint = () => [button, inner.querySelector('div')!, behind];
+        outer.elementsFromPoint = () => [outer.querySelector('x-inner')!];
+        document.elementsFromPoint = () => [document.body];
+
+        const anchor = document.querySelector('input')!;
+        expect(computeIconShift({ ...options, anchor, container: document.body })).toBe(30);
+    });
+
     test('should reveal elements ignoring the pointer around the host of the input', () => {
         document.body.innerHTML = '<div><x-input></x-input><i style="pointer-events: none"></i></div><p></p>';
         const root = document.querySelector('x-input')!.attachShadow({ mode: 'open' });
@@ -261,6 +316,7 @@ describe('computeIconShift', () => {
         const anchor = document.querySelector('input')!;
         /** Not supported by happy-dom */
         Object.defineProperty(anchor, 'assignedSlot', { value: root.querySelector('slot') });
+        root.elementsFromPoint = () => [];
         document.elementsFromPoint = () => [];
         computeIconShift({ ...options, anchor });
 

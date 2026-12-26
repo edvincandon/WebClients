@@ -1,4 +1,10 @@
-import { composedParent, getShadowRoot, isShadowRoot, shadowPiercingContains } from '@protontech/autofill';
+import {
+    composedParent,
+    getAssignedSlot,
+    getShadowRoot,
+    isShadowRoot,
+    shadowPiercingContains,
+} from '@protontech/autofill';
 
 import type { MaybeNull } from '@proton/pass/types/utils';
 import {
@@ -91,6 +97,27 @@ const getOverlays = (target: Element, x: number, y: number): Element[] => {
     return isShadowRoot(root) ? overlays.concat(getOverlays(root.host, x, y)) : overlays;
 };
 
+/** Components can render their own buttons over the input in their slot, eg: clear or reveal.
+ * The anchor is either the slotted input, or a component. Look in its own root, then in the one
+ * of each slot it goes through. Stops at the input or the parent of the slot: the next elements
+ * are behind. */
+const getComponentOverlays = (anchor: HTMLElement, x: number, y: number): Element[] => {
+    const getRootOverlays = (root: ShadowRoot, slot?: Element) => {
+        const els = root.elementsFromPoint(x, y).filter((el) => el.getRootNode() === root);
+        const end = els.findIndex((el) => isInputElement(el) || (slot && el.contains(slot)));
+        return end === -1 ? els : els.slice(0, end);
+    };
+
+    const root = getShadowRoot(anchor);
+    const slot = getAssignedSlot(anchor);
+
+    return [
+        ...(root ? getRootOverlays(root) : []),
+        ...(slot ? getRootOverlays(slot.getRootNode() as ShadowRoot, slot) : []),
+        ...(slot ? getComponentOverlays(slot, x, y) : []),
+    ];
+};
+
 const MAX_OVERLAY_SCOPE_SIZE = 100;
 
 /** Where to look for elements which may be over the anchor. Stay in its own tree: going
@@ -166,8 +193,9 @@ export const computeIconShift = (
          * |____________|
          */
         const offsetX = options.radius / 2;
-        const overlaysLeft = getOverlays(anchor, x - offsetX, y);
-        const overlaysRight = getOverlays(anchor, x + offsetX, y);
+        const getAnchorOverlays = (x: number) => getOverlays(anchor, x, y).concat(getComponentOverlays(anchor, x, y));
+        const overlaysLeft = getAnchorOverlays(x - offsetX);
+        const overlaysRight = getAnchorOverlays(x + offsetX);
         const overlays = overlaysLeft.length > overlaysRight.length ? overlaysLeft : overlaysRight;
         let maxDx: number = 0;
 
@@ -229,11 +257,9 @@ export const hasIconInjectionStylesChanged = (a?: MaybeNull<IconStyles>, b?: May
 };
 
 /** Components may only render children assigned to one of their slots: inject next to the
- * slot instead. Do not share it: some only expect their input there, and remove it.
- * `assignedSlot` is always `null` in closed roots. */
+ * slot instead. Do not share it: some only expect their input there, and remove it. */
 export const getNamedSlot = (el: Element): MaybeNull<Element> => {
-    const root = el.slot && el.parentElement && getShadowRoot(el.parentElement);
-    const slot = root ? root.querySelector(`slot[name="${CSS.escape(el.slot)}"]`) : null;
+    const slot = el.slot ? getAssignedSlot(el) : null;
     return slot && (getNamedSlot(slot) ?? slot); /** May be slotted as well, in an inner component */
 };
 
