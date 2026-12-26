@@ -2,7 +2,7 @@ import { shadowRegistry } from '@protontech/autofill/utils/shadow';
 
 import { wait } from '@proton/shared/lib/helpers/promise';
 
-import { TopLayerManager, createOcclusionGuard, safeMatch, safeQuery } from './popover';
+import { TopLayerManager, createOcclusionGuard, getActiveModal, safeMatch, safeQuery } from './popover';
 
 describe('TopLayerManager', () => {
     /** Neither selector is supported by the test environment */
@@ -343,6 +343,26 @@ describe('TopLayerManager', () => {
                 setOpen(overlay, false);
             }
         });
+    });
+});
+
+describe('getActiveModal', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test('should ignore elements in fullscreen', () => {
+        const video = document.createElement('video');
+        const dialog = document.createElement('dialog');
+        [video, dialog].forEach((el) =>
+            vi
+                .spyOn(el, 'matches')
+                .mockImplementation((s: string) => s === ':modal' || (s === 'dialog:modal' && el === dialog))
+        );
+
+        const elements = vi.spyOn(TopLayerManager, 'elements', 'get');
+        elements.mockReturnValue([dialog, video]);
+        expect(getActiveModal()).toBe(dialog);
+        elements.mockReturnValue([video]);
+        expect(getActiveModal()).toBe(null);
     });
 });
 

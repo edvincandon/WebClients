@@ -256,5 +256,7 @@ export const hidePopover = safeCall((target: HTMLElement) => target.hidePopover(
 /** Finds the closest ancestor element that creates a modal context and captures focus */
 export const getClosestModal = (target: HTMLElement) => getClosest(target, ':modal');
 
-/** Returns the topmost modal element that's currently active in the document */
-export const getActiveModal = () => lastItem(TopLayerManager.elements.filter((el) => el.matches(':modal'))) ?? null;
+/** Returns the topmost modal element that's currently active in the document. `:modal` also
+ * matches elements in fullscreen: some of these do not render their children, eg: `<video>` */
+export const getActiveModal = () =>
+    lastItem(TopLayerManager.elements.filter((el) => safeMatch(el, 'dialog:modal'))) ?? null;
