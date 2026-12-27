@@ -1,0 +1,28 @@
+{
+    "name": "@protontech/autofill",
+    "version": "0.0.44559069",
+    "private": true,
+    "scripts": {
+        "check:types": "tsc"
+    },
+    "dependencies": {
+        "@protontech/fathom": "workspace:^",
+        "@protontech/ml-inference": "0.0.44559069"
+    },
+    "license": "MPL-2.0",
+    "author": "Edvin Candon <edvin.candon@proton.ch>",
+    "contributors": [
+        "Guðmundur Heimisson <gudmundur.heimisson@proton.ch>"
+    ],
+    "type": "module",
+    "exports": {
+        ".": "./index.ts",
+        "./types": "./types/index.ts",
+        "./models/random_forest": "./models/random_forest/index.ts",
+        "./features/v1": "./features/v1/index.ts",
+        "./rules/v1": "./rules/v1/index.ts",
+        "./utils/visible": "./utils/visible/index.ts",
+        "./*.json": "./*.json",
+        "./*": "./*.ts"
+    }
+}
