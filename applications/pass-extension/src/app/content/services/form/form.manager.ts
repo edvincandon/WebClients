@@ -2,7 +2,7 @@ import { clearDetectionCache } from '@protontech/autofill';
 import { FieldType, fieldTypes } from '@protontech/autofill/types';
 import throttle from 'lodash/throttle';
 
-import { isActiveElement } from '@proton/pass/utils/dom/active-element';
+import { getActiveElement, isActiveElement } from '@proton/pass/utils/dom/active-element';
 import { prop } from '@proton/pass/utils/fp/lens';
 import { logger } from '@proton/pass/utils/logger';
 
@@ -194,7 +194,7 @@ export const createFormManager = ({ onDetection, channel }: FormManagerOptions) 
         const field = form?.getFieldById(payload.fieldId);
         const fields = form?.getFields();
 
-        const activeEl = document.activeElement;
+        const activeEl = getActiveElement();
         const wasFocused = Boolean(field && isActiveElement(field.element));
 
         if (payload.locked) {

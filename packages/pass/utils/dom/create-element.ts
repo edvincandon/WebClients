@@ -1,3 +1,5 @@
+import { addOwnHost } from '@protontech/autofill/utils/shadow';
+
 import { sendToE2eTests } from '../tests/e2e';
 
 declare global {
@@ -38,6 +40,7 @@ export const createCustomElement = <T extends HTMLElement>(options: {
 }): CustomElementRef<T> => {
     const customElement = document.createElement(options.type) as T;
     const shadowRoot = customElement.attachShadow({ mode: 'closed' });
+    addOwnHost(customElement); /** Not a root of the page: detection must ignore it */
 
     sendToE2eTests('shadowRoot', options.type, shadowRoot);
 

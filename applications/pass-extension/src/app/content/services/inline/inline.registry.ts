@@ -1,11 +1,15 @@
+import { getAncestorHosts, getShadowRoot } from '@protontech/autofill';
+
 import { PassThemeOption } from '@proton/pass/components/Layout/Theme/types';
 import { matchDarkTheme } from '@proton/pass/components/Layout/Theme/utils';
 import { PASS_DEFAULT_THEME } from '@proton/pass/constants';
 import { resolveSubdomain } from '@proton/pass/lib/urls/utils/utils';
 import type { Callback, MaybeNull } from '@proton/pass/types/utils';
 import type { PassElementsConfig } from '@proton/pass/types/utils/dom';
+import { getActiveElement } from '@proton/pass/utils/dom/active-element';
 import { type CustomElementRef, createCustomElement } from '@proton/pass/utils/dom/create-element';
 import { POPOVER_SUPPORTED, getActiveModal, getClosestModal } from '@proton/pass/utils/dom/popover';
+import { getClosest } from '@proton/pass/utils/dom/tree';
 import { safeCall } from '@proton/pass/utils/fp/safe-call';
 import { createListenerStore } from '@proton/pass/utils/listener/factory';
 import { logger } from '@proton/pass/utils/logger';
@@ -16,6 +20,7 @@ import { PASS_ELEMENT_THEME } from './custom-elements/ProtonPassElement';
 import type { ProtonPassRoot } from './custom-elements/ProtonPassRoot';
 import type { DropdownApp } from './dropdown/dropdown.app';
 import { createDropdown } from './dropdown/dropdown.app';
+import { lacksDefaultSlot } from './icon/icon.utils';
 import { InlinePortMessageType } from './inline.messages';
 import type { PopoverController } from './inline.popover';
 import { createPopoverController } from './inline.popover';
@@ -50,7 +55,14 @@ const createIframeRoot = (rootTag: string, target?: HTMLElement) =>
         styles: ProtonPassRootStyles,
     });
 
-const getClosestFocusTrap = (target: MaybeNull<Element>) => target?.closest<HTMLElement>(kFocusTrapSelector) ?? null;
+/** Children of a host are only rendered if it has a slot for them: ours needs the default one.
+ * When the target is not a child of the host, assume that ours would not be rendered either. */
+export const getClosestFocusTrap = (target: MaybeNull<Element>): MaybeNull<HTMLElement> => {
+    const trap = target && getClosest(target, kFocusTrapSelector);
+    if (!trap || !getShadowRoot(trap)) return trap;
+    if (lacksDefaultSlot(trap)) return null;
+    return [target, ...getAncestorHosts(target)].some((el) => el !== trap && trap.contains(el)) ? trap : null;
+};
 
 export const createInlineRegistry = (elements: PassElementsConfig) => {
     const listeners = createListenerStore();
@@ -115,7 +127,7 @@ export const createInlineRegistry = (elements: PassElementsConfig) => {
                 const nextParent =
                     (anchor
                         ? (getClosestModal(anchor) ?? getClosestFocusTrap(anchor))
-                        : (getActiveModal() ?? getClosestFocusTrap(document.activeElement))) ?? document.body;
+                        : (getActiveModal() ?? getClosestFocusTrap(getActiveElement()))) ?? document.body;
 
                 const parent = activeRoot?.customElement.parentElement;
 

@@ -411,7 +411,6 @@
         "./utils/dom/raf": "./utils/dom/raf.ts",
         "./utils/dom/repaint": "./utils/dom/repaint.ts",
         "./utils/dom/scroll": "./utils/dom/scroll.ts",
-        "./utils/dom/sort": "./utils/dom/sort.ts",
         "./utils/dom/state": "./utils/dom/state.ts",
         "./utils/dom/tree": "./utils/dom/tree.ts",
         "./utils/dom/wasm": "./utils/dom/wasm.ts",

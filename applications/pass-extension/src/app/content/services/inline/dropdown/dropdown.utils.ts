@@ -1,4 +1,4 @@
-import { isShadowRoot } from '@protontech/autofill';
+import { getAncestorHosts } from '@protontech/autofill';
 
 import { deriveAliasPrefix } from '@proton/pass/lib/alias/alias.utils';
 import { clientStatusResolved } from '@proton/pass/lib/client';
@@ -38,17 +38,18 @@ export const onFocusChangeFactory = (dropdown: DropdownHandler, anchor: Dropdown
     });
 
 export const onBackdropClick = (getField: () => Maybe<FieldHandle>, effect: () => void) => (evt: Event) => {
-    const target = evt.target as MaybeNull<HTMLElement>;
+    /** Not `target`: for clicks in shadow roots, it is always the outermost host */
+    const [target] = evt.composedPath();
 
     const excluded = (() => {
         const field = getField();
         if (!field) return [];
-        const rootNode = field.element.getRootNode();
-        const host = isShadowRoot(rootNode) ? rootNode.host : null;
-        return [field.icon?.element, field.element, host].filter(truthy);
+        /** Clicks in a closed root are only seen as coming from its host */
+        const targets: Element[] = [field.icon?.element, field.element].filter(truthy);
+        return targets.concat(targets.flatMap(getAncestorHosts));
     })();
 
-    if (!target || !excluded.includes(target)) effect();
+    if (!excluded.includes(target as Element)) effect();
 };
 
 export const matchesDropdownAnchor = <T extends DropdownAnchor>(a: Maybe<MaybeNull<DropdownAnchor>>, b: T): boolean => {

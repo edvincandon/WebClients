@@ -188,7 +188,7 @@ export const createFieldHandles = ({
 
         getVisibility: withContext(async (ctx) => {
             /** Check if field element is visible (prevents honeypot/hidden field attacks) */
-            const visible = ctx && isVisible(element, { opacity: false, skipCache: true });
+            const visible = ctx && isVisible(element, { opacity: false, skipCache: true, slots: true });
             if (!visible) return false;
 
             /** For sub-frames: verify the iframe itself is visible in viewport
