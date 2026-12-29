@@ -18,6 +18,17 @@
 	margin: 0 !important;
 	display: block !important;
 
+	/* A page can apply these styles to every element. The browser would then report the
+	 * iframes as covered, see `createOcclusionDetector`. `!important` wins over the page here */
+	opacity: 1 !important;
+	filter: none !important;
+	mix-blend-mode: normal !important;
+	scale: none !important;
+	rotate: none !important;
+	translate: none !important;
+	perspective: none !important;
+	backdrop-filter: none !important;
+
 	/* Must match the iframe documents' color-scheme, or Firefox paints a white background behind them */
 	color-scheme: normal !important;
 
@@ -53,7 +64,7 @@ iframe {
 	inset-block-start: var(--frame-top) !important;
 	inset-inline: var(--frame-left) var(--frame-right) !important;
 	background-color: var(--frame-background-color) !important;
-	box-shadow: 0 2px 10px rgb(0 0 0 / 0.3) !important;
+	box-shadow: var(--frame-shadow) !important;
 	border-radius: 12px !important;
 	border: none !important;
 	padding: 0 !important;
@@ -64,7 +75,7 @@ iframe {
 	&.visible {
 		display: block;
 		transition: block-size 0.15s ease-in-out;
-		animation: var(--frame-animation) 0.25s ease-in-out 0.05s both !important;
+		animation: var(--frame-animation) 0.25s ease-in-out both !important;
 	}
 
 	&.fixed {
@@ -72,14 +83,14 @@ iframe {
 	}
 }
 
+/* No `opacity` in animations, and never empty: the browser would report the iframes
+ * as covered until the end, see `createOcclusionDetector` */
 @keyframes fadein {
 	from {
-		opacity: 0;
-		max-block-size: 0;
+		max-block-size: 1px;
 	}
 
 	to {
-		opacity: 1;
 		max-block-size: var(--frame-height);
 	}
 }
