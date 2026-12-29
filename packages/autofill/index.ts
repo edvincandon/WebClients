@@ -20,6 +20,7 @@ export * from "./utils/identity";
 export * from "./utils/iframe";
 export * from "./utils/overrides";
 export * from "./utils/prepass";
+export * from "./utils/shadow";
 export * from "./utils/shadow-dom";
 export * from "./utils/visible";
 

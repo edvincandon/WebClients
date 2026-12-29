@@ -1,7 +1,7 @@
 import type { AnyRule } from "@protontech/autofill/types";
 import type { Fnode } from "@protontech/fathom";
 import { domQuery, rule, type } from "@protontech/fathom";
-import { flagCluster, isPredictedField, isPredictedForm, removePredictionFlag, setCachedPredictionScore } from "./flags";
+import { flagAsOverride, flagCluster, isPredictedField, isPredictedForm, removePredictionFlag, setCachedPredictionScore } from "./flags";
 import { isShadowElement } from "./shadow-dom";
 import { isVisibleField, isVisibleForm } from "./visible";
 
@@ -55,6 +55,8 @@ export const overrides: AnyRule[] = [
  * 3. Set cached prediction scores with confidence of 1.0
  * 4. Add shadow elements to override cache or flag non-form containers as clusters */
 export const flagOverride = ({ form, formType, fields }: Override) => {
+  flagAsOverride(form); /** Has to come first: `isVisibleForm` is more tolerant with website rules */
+
   if (isVisibleForm(form)) {
     removePredictionFlag(form);
     setCachedPredictionScore(form, formType, 1);

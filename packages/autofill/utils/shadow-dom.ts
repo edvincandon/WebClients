@@ -1,3 +1,5 @@
+import { getShadowRoot } from "./shadow/hosts";
+
 /** Type guard to check if a node is a `ShadowRoot` */
 export const isShadowRoot = (el: Node): el is ShadowRoot => el instanceof ShadowRoot;
 
@@ -9,29 +11,11 @@ export const isShadowElement = (el: Node) => isShadowRoot(el.getRootNode());
  * Custom elements are identified by having a hyphen in their tag name. */
 export const isCustomElementWithShadowRoot = (el: Element): el is HTMLElement & { shadowRoot: ShadowRoot } => Boolean(el.tagName.includes("-") && el.shadowRoot);
 
-/** Generates all ancestor elements of the given element, traversing
- * across shadow DOM boundaries. Yields the element itself first, then
- * walks up through parents and shadow hosts. */
-export const shadowPiercingAncestors = function* (element: Node) {
-  yield element;
-  let current: Node = element;
-  let parent: Node | null;
-
-  while ((parent = getShadowPiercingParent(current)) && parent?.nodeType === Node.ELEMENT_NODE) {
-    yield parent;
-    current = parent;
-  }
-};
-
-/** Gets the parent of a node, crossing shadow DOM boundaries when
- * necessary. Returns the regular `parentNode` if available, otherwise
- * returns the shadow host if the node is at a shadow root boundary. */
-const getShadowPiercingParent = (node: Node): Node | null => {
-  const parent = node.parentNode;
-
-  if (!parent) return null;
-  if (isShadowRoot(parent)) return parent.host;
-  else return parent;
+/** `parentElement`, or the host for elements directly under a shadow root */
+export const composedParent = (el: Element): HTMLElement | null => {
+  if (el.parentElement) return el.parentElement;
+  const parent = el.parentNode;
+  return parent && isShadowRoot(parent) ? (parent.host as HTMLElement) : null;
 };
 
 /** Checks if a container element contains another element, traversing
@@ -80,5 +64,5 @@ export const shadowPiercingContains = (container: HTMLElement | Document, el: HT
  * Does not traverse nested shadow DOMs. */
 export const shallowShadowQuerySelector = (el: HTMLElement | Document, selector: string): HTMLElement | null => {
   if (!(el instanceof HTMLElement)) return el.querySelector<HTMLElement>(selector);
-  return el.querySelector<HTMLElement>(selector) ?? el.shadowRoot?.querySelector<HTMLElement>(selector) ?? null;
+  return el.querySelector<HTMLElement>(selector) ?? getShadowRoot(el)?.querySelector<HTMLElement>(selector) ?? null;
 };

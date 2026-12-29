@@ -31,6 +31,7 @@ import {
   matchTOS,
   matchTrouble,
 } from "@protontech/autofill/utils/re";
+import { composedQueryAll, flatTreeText } from "@protontech/autofill/utils/shadow/tree";
 import { sanitizeString } from "@protontech/autofill/utils/text";
 import { isVisibleEl, isVisibleField } from "@protontech/autofill/utils/visible";
 
@@ -41,12 +42,12 @@ export const doc = feature("doc", { form }, (p) => p.form.ownerDocument);
 
 /* FIELDS */
 export const inputIterator = feature("inputIterator", {}, (_, fnode) => createInputIterator(fnode.element), { private: true });
-export const fields = feature("fields", { form }, (p) => Array.from(p.form.querySelectorAll<HTMLFieldElement>(kFieldSelector)));
+export const fields = feature("fields", { form }, (p) => composedQueryAll<HTMLFieldElement>(p.form, kFieldSelector));
 export const visibleFields = feature("visibleFields", { fields }, (p) => p.fields.filter(isVisibleField));
 export const inputs = feature("inputs", { fields }, (p) => p.fields.filter(isInputField));
 export const hidden = feature("hidden", { inputs }, (p) => p.inputs.filter((el) => el.type === "hidden"));
 export const visibleInputs = feature("visibleInputs", { visibleFields }, (p) => p.visibleFields.filter(isInputField));
-export const fieldsets = feature("fieldsets", { form }, (p) => Array.from(p.form.querySelectorAll<HTMLFieldSetElement>("fieldset")));
+export const fieldsets = feature("fieldsets", { form }, (p) => composedQueryAll<HTMLFieldSetElement>(p.form, "fieldset"));
 export const textareas = feature("textareas", { fields }, (p) => p.fields.filter(isTextarea));
 export const selects = feature("selects", { fields }, (p) => p.fields.filter((el, i, arr): el is HTMLSelectElement => isSelect(el) && (arr?.[i + 1] as HTMLInputElement)?.type !== "tel"));
 
@@ -91,18 +92,18 @@ export const hiddenPasswords = feature("hiddenPasswords", { passwordsByVisibilit
 export const mfaInputs = feature("mfaInputs", { inputs }, (p) => p.inputs.filter(isMFACandidate));
 
 /* lookup the following elements outside the form */
-export const captchas = feature("captchas", { parent }, (p) => Array.from(p.parent.querySelectorAll<HTMLElement>(kCaptchaSelector)));
-export const socials = feature("socials", { parent }, (p) => Array.from(p.parent.querySelectorAll<HTMLElement>(kSocialSelector)));
+export const captchas = feature("captchas", { parent }, (p) => composedQueryAll(p.parent, kCaptchaSelector));
+export const socials = feature("socials", { parent }, (p) => composedQueryAll(p.parent, kSocialSelector));
 
 export const submits = feature("submits", { visibleFields }, (p) => p.visibleFields.filter((el) => el?.type === "submit"));
-export const btns = feature("btns", { form }, (p) => Array.from(p.form.querySelectorAll<HTMLElement>(kButtonSelector)).filter(isVisibleEl));
+export const btns = feature("btns", { form }, (p) => composedQueryAll(p.form, kButtonSelector).filter(isVisibleEl));
 export const btnsTypeSubmit = feature("btnsTypeSubmit", { btns }, (p) => p.btns.filter((el) => el.matches('[type="submit"]')));
 export const candidateBtns = feature("candidateBtns", { btns }, (p) => p.btns.filter(isBtnCandidate));
 export const submitBtns = feature("submitBtns", { btns, btnsTypeSubmit, candidateBtns }, (p) => (p.btnsTypeSubmit.length > 0 ? p.btnsTypeSubmit : p.candidateBtns));
 
-export const anchors = feature("anchors", { form }, (p) => Array.from(p.form.querySelectorAll<HTMLElement>(kAnchorLinkSelector)).filter(isVisibleEl));
+export const anchors = feature("anchors", { form }, (p) => composedQueryAll(p.form, kAnchorLinkSelector).filter(isVisibleEl));
 export const oauths = feature("oauths", { socials, candidateBtns }, (p) => p.socials.concat(p.candidateBtns).filter(isOAuthCandidate));
-export const layouts = feature("layouts", { form }, (p) => Array.from(p.form.querySelectorAll<HTMLElement>(kLayoutSelector)));
+export const layouts = feature("layouts", { form }, (p) => composedQueryAll(p.form, kLayoutSelector));
 
 /* AUTOFOCUSED */
 export const autofocusedIsIdentifier = feature("autofocusedIsIdentifier", { autofocused, visibleIdentifiers }, (p) => Boolean(p.autofocused && p.visibleIdentifiers.includes(p.autofocused)));
@@ -177,7 +178,7 @@ export const inputsMFA = feature("inputsMFA", { mfaInputs, mfaInputsHaystack }, 
 export const formAttrsMFA = feature("formAttrsMFA", { formAttributes }, (p) => any(matchMFA)(p.formAttributes));
 export const formTextMFA = feature("formTextMFA", { formTextHaystack }, (p) => any(matchMFA)(p.formTextHaystack));
 export const maybeMFA = feature("maybeMFA", { formTextMFA, formAttrsMFA, inputsMFA }, (p) => p.inputsMFA || p.formAttrsMFA || p.formTextMFA);
-export const haystackMFA = feature("haystackMFA", { formTextHaystack, maybeMFA, form }, (p) => [...p.formTextHaystack, p.maybeMFA ? sanitizeString(p.form.innerText) : ""]);
+export const haystackMFA = feature("haystackMFA", { formTextHaystack, maybeMFA, form }, (p) => [...p.formTextHaystack, p.maybeMFA ? sanitizeString(flatTreeText(p.form)) : ""]);
 export const formTextAuthenticator = feature("formTextAuthenticator", { haystackMFA }, (p) => any(matchAuthenticator)(p.haystackMFA), { private: true });
 export const headingsOTPOutlier = feature("headingsOTPOutlier", { nearestHeadingsText }, (p) => matchOtpOutlier(p.nearestHeadingsText), { private: true });
 export const formOTPOutlier = feature("formOTPOutlier", { formAttributes }, (p) => any(matchOtpOutlier)(p.formAttributes), { private: true });
